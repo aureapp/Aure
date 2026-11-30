@@ -224,6 +224,9 @@ button.chip{cursor:pointer}.chip.on{border-color:var(--gold);background:rgba(201
 .avtop{margin:-4px 0 10px;padding:12px 14px;border-radius:16px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card));text-align:center}
 .avtop span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--vg);margin-bottom:4px}.avtop b{font:italic 400 17px/1.35 Georgia,serif}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.tier{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--tc);color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent);font-family:inherit}
+.tier i{width:8px;height:8px;border-radius:50%;background:var(--tc);box-shadow:0 0 6px var(--tc)}
+button.tier{cursor:pointer}
 </style>
 </head>
 <body>
@@ -344,7 +347,7 @@ if(!mine){var fr=await sb.from("follows").select("followed").eq("followed",id).l
 if(!isF&&u.is_private){var rq=await sb.from("follow_requests").select("target").eq("target",id).limit(1);req=!!(rq.data&&rq.data.length)}}
 function fLab(){return isF?"Volgend":(u.is_private?(req?"Verzoek verstuurd":"Volgverzoek sturen"):"Volgen")}
 var sub=[v?u.occupation:"",u.city].filter(Boolean).join(" · ");
-box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+(u.is_private?'<div class="pvt">'+LOCKI+'Privé-account</div>':'')+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c,mine)+'</div>'+(u.is_private&&!isF&&!mine?'<div class="small" style="margin-top:10px">'+LOCKI+'Volg @'+esc(u.username)+' om de foto\'s, filmpjes en stories te zien.</div>':'')+'<div id="pmg"></div>'
+box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+'<div>'+tierHtml(u,false)+'</div>'+(u.is_private?'<div class="pvt">'+LOCKI+'Privé-account</div>':'')+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c,mine)+'</div>'+(u.is_private&&!isF&&!mine?'<div class="small" style="margin-top:10px">'+LOCKI+'Volg @'+esc(u.username)+' om de foto\'s, filmpjes en stories te zien.</div>':'')+'<div id="pmg"></div>'
 +(mine?'':'<button class="btn'+(isF||req?' ghost':'')+'" id="fo">'+fLab()+'</button><button class="btn ghost" id="mdm" style="margin-top:8px">Bericht</button><div class="small" id="mdh" style="margin-top:8px" hidden>Alleen Diamond en verified leden kunnen een gesprek beginnen. Antwoorden kan iedereen.</div><div id="msg"></div>');
 fillGast(id,false);bindCnt(id,p,function(){member(id,p,back)});mediaGrid(document.getElementById("pmg"),id,p,mine);if(!mine)memberStories(id,u,p);
 if(!mine){$("#mdm").onclick=async function(){
@@ -385,9 +388,9 @@ o.querySelector("#oc").onclick=function(){o.remove()};document.body.appendChild(
 
 function profile(p,note){
 var v=p.verification==="verified",sub=[v?p.occupation:"",p.city].filter(Boolean).join(" · ");
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatrooms</button><button class="ib" id="mnu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="nbd adm" id="adcnt2" hidden></i></button></div><div class="card c"><div class="avatar'+rg(p)+'">'+avh(p)+'</div><h2 style="margin:6px 0 2px">@'+esc(p.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+(p.is_private?'<div class="pvt">'+LOCKI+'Privé-account</div>':'')+bioHtml(p,null)+'<div id="vgx"></div>'+((!p.bio&&!(p.interests||[]).length)?'<div class="small" style="margin-top:8px">Vertel iets over jezelf: voeg een bio en interesses toe via ☰ → Instellingen.</div>':'')+'<div style="margin-top:8px;font-size:14px" id="fcc"></div><div class="small" style="margin-top:6px">Lidmaatschap: '+esc(v?"verified":p.plan)+'</div><div id="pmg"></div></div>'
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatrooms</button><button class="ib" id="mnu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="nbd adm" id="adcnt2" hidden></i></button></div><div class="card c"><div class="avatar'+rg(p)+'">'+avh(p)+'</div><h2 style="margin:6px 0 2px">@'+esc(p.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+(p.is_private?'<div class="pvt">'+LOCKI+'Privé-account</div>':'')+bioHtml(p,null)+'<div id="vgx"></div>'+((!p.bio&&!(p.interests||[]).length)?'<div class="small" style="margin-top:8px">Vertel iets over jezelf: voeg een bio en interesses toe via ☰ → Instellingen.</div>':'')+'<div style="margin-top:8px;font-size:14px" id="fcc"></div><div>'+tierHtml(p,true)+'</div><div id="pmg"></div></div>'
 +(note?'<div class="msg ok c">'+esc(note)+'</div>':'');
-$("#bk").onclick=function(){home(p)};$("#mnu").onclick=function(){profMenu(p)};if(ISADMIN)adminBadge();
+$("#bk").onclick=function(){home(p)};$("#mnu").onclick=function(){profMenu(p)};$("#tierb").onclick=function(){plans(p)};if(ISADMIN)adminBadge();
 fillGast(p.id,false);mediaGrid(document.getElementById("pmg"),p.id,p,true);sb.rpc("follow_counts",{uid:p.id}).then(function(r){var el=document.getElementById("fcc");if(el&&r.data){el.innerHTML=cntLine(r.data,true);bindCnt(p.id,p,function(){profile(p)})}})}
 function profMenu(p){var o=document.createElement("div");o.className="ov";
 o.innerHTML='<div class="sheet"><button class="btn ghost" id="m1">Instellingen</button><button class="btn ghost" id="m2">Lidmaatschap</button>'+(ISADMIN?'<button class="btn ghost" id="m3">Beheer<i class="nbd adm" id="adcnt3" hidden></i></button>':'')+'<button class="back" id="m4" style="width:100%;margin-top:6px">Sluiten</button></div>';
@@ -542,6 +545,8 @@ document.addEventListener("pointerdown",function(){try{if(!actx){var C=window.Au
 function ding(){if(!sndOn()||!actx)return;try{var t=actx.currentTime;[[880,0],[1318.5,.13]].forEach(function(f){var o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f[0];g.gain.setValueAtTime(0,t+f[1]);g.gain.linearRampToValueAtTime(.18,t+f[1]+.02);g.gain.exponentialRampToValueAtTime(.001,t+f[1]+.5);o.connect(g);g.connect(actx.destination);o.start(t+f[1]);o.stop(t+f[1]+.55)})}catch(e){}}
 function paintBell(){var e=document.getElementById("bellc");if(e){e.textContent=bellN>9?"9+":bellN;e.hidden=!bellN}}
 function refreshBell(){sb.from("notifications").select("id",{count:"exact",head:true}).eq("seen",false).neq("kind","msg").then(function(r){if(!r.error){bellN=r.count||0;paintBell()}})}
+var TIER={bronze:["Bronze","#b0814a"],gold:["Gold","#c9a24a"],diamond:["Diamond","#6fa8c8"]};
+function tierHtml(u,btn){var t=TIER[u&&u.plan]||TIER.bronze;return '<'+(btn?'button id="tierb"':'span')+' class="tier" style="--tc:'+t[1]+'"><i></i>'+t[0]+'</'+(btn?'button':'span')+'>'}
 function rg(u){return u&&u.plan==='diamond'?' rg-dia':(u&&u.plan==='gold'?' rg-gold':'')}
 function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n})}
 function banner(p,u,n){
