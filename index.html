@@ -191,6 +191,11 @@ button.chip{cursor:pointer}.chip.on{border-color:var(--gold);background:rgba(201
 .pill .mic{background:none;color:var(--gold);border:1px solid var(--line)}
 .pill .rcx{background:none;color:var(--mut);border:1px solid var(--line)}
 .recl{flex:1;min-width:0;padding:8px 0;font-size:15px;color:#c0534b}.recl b{color:var(--ink);font-weight:600}
+.avatar img,.mini img,.av2 img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.lnk{background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.top .ib{color:var(--acc)}
+.rq{display:flex;gap:6px;margin-top:8px}.rq .btn{margin:0;width:auto;padding:8px 14px;font-size:13px}
+.pvt{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -198,6 +203,7 @@ button.chip{cursor:pointer}.chip.on{border-color:var(--gold);background:rgba(201
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script>
 var sb=null,mode="login";
+document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG")e.preventDefault()});
 var app=document.getElementById("app");
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML}
 function $(q){return document.querySelector(q)}
@@ -286,31 +292,47 @@ function gastHtml(n,own){
 if(n>=VG_MIN)return '<div class="vgb"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Vaste gast · '+n+' Avonden</div>';
 if(!own)return "";var r=VG_MIN-n;return '<div class="small" style="margin-top:8px">Kom nog '+r+(r===1?' keer':' keer')+' naar De Avond voor het stempel <b style="color:var(--vg)">Vaste gast</b>.</div>'}
 function fillGast(uid,own){sb.rpc("avond_aantal",{uid:uid}).then(function(r){var el=document.getElementById("vgx");if(el&&!r.error)el.innerHTML=gastHtml(r.data||0,own)})}
-function cntLine(c){var f=c.followers||0,g=c.following||0;return '<b>'+f+'</b> '+(f===1?'volger':'volgers')+' · <b>'+g+'</b> volgend'}
+function cntLine(c,own){var f=c.followers||0,g=c.following||0;return '<button class="lnk" data-cl="f"><b>'+f+'</b> '+(f===1?'volger':'volgers')+'</button> · '+(own?'<button class="lnk" data-cl="g"><b>'+g+'</b> volgend</button>':'<span><b>'+g+'</b> volgend</span>')}
+function bindCnt(uid,p,back){document.querySelectorAll("[data-cl]").forEach(function(b){b.onclick=function(){followList(p,uid,b.dataset.cl,back)}})}
+async function followList(p,uid,kind,back){
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">'+(kind==="f"?"Volgers":"Volgend")+'</i></div><div id="fl" class="small c">Laden…</div>';
+$("#bk").onclick=back;
+var r=kind==="f"?await sb.rpc("volgers_lijst",{uid:uid}):await sb.rpc("volgend_lijst");
+var box=$("#fl");if(r.error){box.textContent="Laden lukt niet.";return}
+var L=r.data||[];if(!L.length){box.innerHTML='<div class="card c small">'+(kind==="f"?"Nog geen volgers.":"Je volgt nog niemand.")+'</div>';return}
+box.className="";box.innerHTML='<div class="card" style="padding:2px 14px">'+L.map(function(u,i){var v=u.verification==="verified";return '<button class="nr" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span class="tx2"><b>@'+esc(u.username)+'</b>'+(v?'<span class="ck">✓</span>':'')+'</span></button>'}).join("")+'</div>';
+box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var u=L[+b.dataset.i];if(u.id===p.id)profile(p);else member(u.id,p,function(){followList(p,uid,kind,back)})}})}
 async function member(id,p,back){
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="card c" id="mb"><div class="small">Laden…</div></div>';
 $("#bk").onclick=back;
-var pr=await sb.from("profiles").select("id,username,verification,avatar_url,city,occupation,plan,bio,interests").eq("id",id).maybeSingle();
+var MC="id,username,verification,avatar_url,city,occupation,plan,bio,interests",pr=await sb.from("profiles").select(MC+",is_private").eq("id",id).maybeSingle();if(pr.error)pr=await sb.from("profiles").select(MC).eq("id",id).maybeSingle();
 var box=$("#mb");
 if(!pr.data){box.innerHTML='<div class="small">Dit profiel is niet beschikbaar.</div>';return}
 var u=pr.data,v=u.verification==="verified",mine=id===p.id;
 var cn=await sb.rpc("follow_counts",{uid:id}),c=cn.data||{followers:0,following:0};
 var isF=false;
-if(!mine){var fr=await sb.from("follows").select("followed").eq("followed",id).limit(1);isF=!!(fr.data&&fr.data.length)}
+var req=false;
+if(!mine){var fr=await sb.from("follows").select("followed").eq("followed",id).limit(1);isF=!!(fr.data&&fr.data.length);
+if(!isF&&u.is_private){var rq=await sb.from("follow_requests").select("target").eq("target",id).limit(1);req=!!(rq.data&&rq.data.length)}}
+function fLab(){return isF?"Volgend":(u.is_private?(req?"Verzoek verstuurd":"Volgverzoek sturen"):"Volgen")}
 var sub=[v?u.occupation:"",u.city].filter(Boolean).join(" · ");
-box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c)+'</div>'
-+(mine?'':'<button class="btn'+(isF?' ghost':'')+'" id="fo">'+(isF?'Volgend':'Volgen')+'</button><button class="btn ghost" id="mdm" style="margin-top:8px">Bericht</button><div class="small" id="mdh" style="margin-top:8px" hidden>Alleen Diamond en verified leden kunnen een gesprek beginnen. Antwoorden kan iedereen.</div><div id="msg"></div>');
-fillGast(id,mine);
+box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+(u.is_private?'<div class="pvt">'+LOCKI+'Privé-account</div>':'')+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c,mine)+'</div>'
++(mine?'':'<button class="btn'+(isF||req?' ghost':'')+'" id="fo">'+fLab()+'</button><button class="btn ghost" id="mdm" style="margin-top:8px">Bericht</button><div class="small" id="mdh" style="margin-top:8px" hidden>Alleen Diamond en verified leden kunnen een gesprek beginnen. Antwoorden kan iedereen.</div><div id="msg"></div>');
+fillGast(id,mine);bindCnt(id,p,function(){member(id,p,back)});
 if(!mine){$("#mdm").onclick=async function(){
 if(master(p)){dmChat(p,u,function(){member(id,p,back)});return}
 var rc=await sb.from("dms").select("id").eq("sender",id).limit(1);
 if(rc.data&&rc.data.length){dmChat(p,u,function(){member(id,p,back)})}else{$("#mdh").hidden=false}}}
 if(!mine){$("#fo").onclick=async function(){
-this.disabled=true;
-var e=isF?await sb.from("follows").delete().eq("followed",id):await sb.from("follows").insert({followed:id});
+this.disabled=true;var e;
+if(isF)e=await sb.from("follows").delete().eq("followed",id);
+else if(u.is_private)e=req?await sb.from("follow_requests").delete().eq("target",id):await sb.from("follow_requests").insert({target:id});
+else e=await sb.from("follows").insert({followed:id});
 if(e.error&&e.error.code!=="23505"){this.disabled=false;say("Dat lukt niet. Probeer het opnieuw.");return}
-isF=!isF;c.followers=Math.max(0,(c.followers||0)+(isF?1:-1));
-this.disabled=false;this.className="btn"+(isF?" ghost":"");this.textContent=isF?"Volgend":"Volgen";$("#fc").innerHTML=cntLine(c)}}}
+if(isF){isF=false;c.followers=Math.max(0,(c.followers||0)-1)}
+else if(u.is_private){req=!req;if(req)say("Je verzoek is verstuurd. Je volgt @"+u.username+" zodra het is geaccepteerd.",true);else say("")}
+else{isF=true;c.followers=(c.followers||0)+1}
+this.disabled=false;this.className="btn"+(isF||req?" ghost":"");this.textContent=fLab();$("#fc").innerHTML=cntLine(c,false);bindCnt(id,p,function(){member(id,p,back)})}}}
 
 var PRICE={gold:"",diamond:""};
 var PINFO=[
@@ -335,15 +357,18 @@ o.querySelector("#oc").onclick=function(){o.remove()};document.body.appendChild(
 
 function profile(p,note){
 var v=p.verification==="verified",sub=[v?p.occupation:"",p.city].filter(Boolean).join(" · ");
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatrooms</button></div><div class="card c"><div class="avatar'+rg(p)+'">'+avh(p)+'</div><h2 style="margin:6px 0 2px">@'+esc(p.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+bioHtml(p,null)+'<div id="vgx"></div>'+((!p.bio&&!(p.interests||[]).length)?'<div class="small" style="margin-top:8px">Vertel iets over jezelf: voeg een bio en interesses toe via Instellingen.</div>':'')+'<div style="margin-top:8px;font-size:14px" id="fcc"></div><div class="small" style="margin-top:6px">Lidmaatschap: '+esc(v?"verified":p.plan)+'</div></div>'
-+(note?'<div class="msg ok c">'+esc(note)+'</div>':'')
-+'<button class="btn ghost" id="lm">Lidmaatschap</button><button class="btn ghost" id="st">Instellingen</button>'+(ISADMIN?'<button class="btn" id="adm" style="margin-top:8px;position:relative">Beheer <i class="nbd adm" id="adcnt2" hidden style="position:static;margin-left:6px;vertical-align:middle"></i></button>':'');
-$("#bk").onclick=function(){home(p)};if(ISADMIN){$("#adm").onclick=function(){admin(p)};adminBadge()}$("#st").onclick=function(){settings(p)};$("#lm").onclick=function(){plans(p)};
-fillGast(p.id,true);sb.rpc("follow_counts",{uid:p.id}).then(function(r){var el=document.getElementById("fcc");if(el&&r.data)el.innerHTML=cntLine(r.data)})}
-
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatrooms</button><button class="ib" id="mnu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="nbd adm" id="adcnt2" hidden></i></button></div><div class="card c"><div class="avatar'+rg(p)+'">'+avh(p)+'</div><h2 style="margin:6px 0 2px">@'+esc(p.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+(p.is_private?'<div class="pvt">'+LOCKI+'Privé-account</div>':'')+bioHtml(p,null)+'<div id="vgx"></div>'+((!p.bio&&!(p.interests||[]).length)?'<div class="small" style="margin-top:8px">Vertel iets over jezelf: voeg een bio en interesses toe via ☰ → Instellingen.</div>':'')+'<div style="margin-top:8px;font-size:14px" id="fcc"></div><div class="small" style="margin-top:6px">Lidmaatschap: '+esc(v?"verified":p.plan)+'</div></div>'
++(note?'<div class="msg ok c">'+esc(note)+'</div>':'');
+$("#bk").onclick=function(){home(p)};$("#mnu").onclick=function(){profMenu(p)};if(ISADMIN)adminBadge();
+fillGast(p.id,true);sb.rpc("follow_counts",{uid:p.id}).then(function(r){var el=document.getElementById("fcc");if(el&&r.data){el.innerHTML=cntLine(r.data,true);bindCnt(p.id,p,function(){profile(p)})}})}
+function profMenu(p){var o=document.createElement("div");o.className="ov";
+o.innerHTML='<div class="sheet"><button class="btn ghost" id="m1">Instellingen</button><button class="btn ghost" id="m2">Lidmaatschap</button>'+(ISADMIN?'<button class="btn ghost" id="m3">Beheer<i class="nbd adm" id="adcnt3" hidden></i></button>':'')+'<button class="back" id="m4" style="width:100%;margin-top:6px">Sluiten</button></div>';
+o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o);
+o.querySelector("#m1").onclick=function(){o.remove();settings(p)};o.querySelector("#m2").onclick=function(){o.remove();plans(p)};o.querySelector("#m4").onclick=function(){o.remove()};
+if(ISADMIN){o.querySelector("#m3").onclick=function(){o.remove();admin(p)};adminBadge()}}
 var ISADMIN=false;
 function adminBadge(){if(!ISADMIN)return;sb.rpc("admin_lijst").then(function(r){if(!r.data)return;var n=(r.data.verif||[]).length+(r.data.reports||[]).length;
-["adcnt","adcnt2"].forEach(function(k){var e=document.getElementById(k);if(e){e.textContent=n;e.hidden=!n}})})}
+["adcnt","adcnt2","adcnt3"].forEach(function(k){var e=document.getElementById(k);if(e){e.textContent=n;e.hidden=!n}})})}
 function tijd(t){try{return new Date(t).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
 async function admin(p){
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Profiel</button></div><h2 style="margin:6px 0 10px">Beheer</h2><div id="msg"></div><div id="adv"><div class="small c">Laden…</div></div>';
@@ -458,9 +483,11 @@ var bioEdit='<label>Over jou</label><textarea id="bi" maxlength="160" rows="3" p
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Profiel</button></div><div class="card c"><div class="avatar'+rg(p)+'" id="av">'+avh(p)+'</div><button class="back" id="ph">Foto wijzigen</button><input type="file" id="fi" accept="image/*" hidden></div>'
 +'<div class="card" style="margin-top:12px"><label style="margin-top:0">Gebruikersnaam</label><div style="font-size:16px;font-weight:600">@'+esc(p.username)+'</div><div class="small" style="margin-top:2px">Je gebruikersnaam is vast en kan niet worden gewijzigd.</div><label>Stad</label><input type="text" id="ct" maxlength="30" value="'+qa(p.city)+'" placeholder="bijv. Amsterdam">'+bioEdit
 +(v?'<label>Wat je doet</label><input type="text" id="oc" maxlength="30" value="'+qa(p.occupation)+'" placeholder="bijv. presentatrice">':'<p class="small">Met een vinkje kun je hier tonen wat je doet.</p>')
-+'<button class="btn" id="sv">Opslaan</button><div id="msg"></div></div>'+(v?'':'<button class="btn ghost" id="vq">Verificatie aanvragen</button>')+''+(isApp()&&pushOk()?'<button class="btn ghost" id="nt">Meldingen aanzetten</button>':'')+'<button class="btn ghost" id="snd">Geluidje bij meldingen: '+(sndOn()?'aan':'uit')+'</button><button class="btn ghost" id="bl">Geblokkeerde leden</button><button class="btn ghost" id="lo">Uitloggen</button><div class="c" style="margin-top:14px"><button class="back" id="g1">Voorwaarden</button> · <button class="back" id="g2">Privacy</button></div><div class="c"><button class="back" id="dz" style="color:#c96a6a;font-weight:500">Account verwijderen</button></div>';
++'<button class="btn" id="sv">Opslaan</button><div id="msg"></div></div>'+(v?'':'<button class="btn ghost" id="vq">Verificatie aanvragen</button>')+''+(isApp()&&pushOk()?'<button class="btn ghost" id="nt">Meldingen aanzetten</button>':'')+'<button class="btn ghost" id="pv">Privé-account: '+(p.is_private?'aan':'uit')+'</button><div class="small c" style="margin-top:6px">Bij een privé-account zien alleen je volgers je persoonlijke foto\'s, filmpjes en stories. Nieuwe volgers moeten eerst een verzoek sturen.</div><button class="btn ghost" id="snd">Geluidje bij meldingen: '+(sndOn()?'aan':'uit')+'</button><button class="btn ghost" id="bl">Geblokkeerde leden</button><button class="btn ghost" id="lo">Uitloggen</button><div class="c" style="margin-top:14px"><button class="back" id="g1">Voorwaarden</button> · <button class="back" id="g2">Privacy</button></div><div class="c"><button class="back" id="dz" style="color:#c96a6a;font-weight:500">Account verwijderen</button></div>';
 $("#g1").onclick=function(){legal("terms")};$("#g2").onclick=function(){legal("privacy")};$("#dz").onclick=function(){delAcc(p)};
-$("#bk").onclick=function(){profile(p)};$("#bl").onclick=function(){blocked(p)};$("#snd").onclick=function(){var on=!sndOn();try{localStorage.setItem("aure_snd",on?"1":"0")}catch(e){}this.textContent="Geluidje bij meldingen: "+(on?"aan":"uit");if(on)setTimeout(ding,60)};if($("#nt"))$("#nt").onclick=async function(){this.disabled=true;var r=await enablePush(false);this.disabled=false;say(pushMsg(r),r==="aan")};if(!v)$("#vq").onclick=function(){verifyReq(p)};
+$("#bk").onclick=function(){profile(p)};$("#bl").onclick=function(){blocked(p)};$("#pv").onclick=async function(){var nw=!p.is_private;this.disabled=true;var r=await sb.rpc("prive_zetten",{p_prive:nw});this.disabled=false;
+if(r.error){say("Dat lukt nu niet.");return}p.is_private=nw;this.textContent="Privé-account: "+(nw?"aan":"uit");say(nw?"✓ Je account is nu privé.":"✓ Je account is nu openbaar. Openstaande verzoeken zijn geaccepteerd.",true)};
+$("#snd").onclick=function(){var on=!sndOn();try{localStorage.setItem("aure_snd",on?"1":"0")}catch(e){}this.textContent="Geluidje bij meldingen: "+(on?"aan":"uit");if(on)setTimeout(ding,60)};if($("#nt"))$("#nt").onclick=async function(){this.disabled=true;var r=await enablePush(false);this.disabled=false;say(pushMsg(r),r==="aan")};if(!v)$("#vq").onclick=function(){verifyReq(p)};
 $("#ph").onclick=function(){$("#fi").click()};
 $("#bi").oninput=function(){$("#bic").textContent=this.value.length+"/160"};
 document.querySelectorAll("#ic .chip").forEach(function(b){b.onclick=function(){var x=INTER[+b.dataset.x],k=sel.indexOf(x);
@@ -485,13 +512,13 @@ function rg(u){return u&&u.plan==='diamond'?' rg-dia':(u&&u.plan==='gold'?' rg-g
 function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n})}
 function banner(p,u,n){
 var slug=n.room,k=n.kind||"mention",r=roomsC.filter(function(x){return x.slug===slug})[0];
-if(!r&&slug!=="dm"&&k!=="follow")return;
+var pk=slug==="follow";if(!r&&slug!=="dm"&&!pk)return;
 var o=document.getElementById("bnr");if(o)o.remove();
 o=document.createElement("div");o.id="bnr";o.className="bn";
 var a='<b>@'+esc(u.username||"iemand")+'</b>',h;
-if(slug==="dm")h=a+' stuurde je een bericht';else if(k==="follow")h=a+' volgt je nu';else if(k==="reply")h=a+' reageerde op je in <b>'+esc(r.name)+'</b>';else if(k==="msg")h='Nieuw bericht in <b>'+esc(r.name)+'</b> van '+a;else h=a+' noemde je in <b>'+esc(r.name)+'</b>';
+if(slug==="dm")h=a+' stuurde je een bericht';else if(k==="request")h=a+' wil je volgen';else if(k==="accept")h=a+' heeft je volgverzoek geaccepteerd';else if(pk)h=a+' volgt je nu';else if(k==="reply")h=a+' reageerde op je in <b>'+esc(r.name)+'</b>';else if(k==="msg")h='Nieuw bericht in <b>'+esc(r.name)+'</b> van '+a;else h=a+' noemde je in <b>'+esc(r.name)+'</b>';
 o.innerHTML=h+'<span class="small">Tik om te openen</span>';
-o.onclick=function(){o.remove();if(slug==="dm")dmChat(p,u,function(){dmList(p)});else if(k==="follow")member(u.id,p,function(){home(p)});else room(r,p)};
+o.onclick=function(){o.remove();if(slug==="dm")dmChat(p,u,function(){dmList(p)});else if(pk){if(k==="request")inbox(p);else member(u.id,p,function(){home(p)})}else room(r,p)};
 document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove()},7000)}
 async function startNotifs(p){
 if(nchan)return;
@@ -500,8 +527,8 @@ unread={};(g.data||[]).forEach(function(x){unread[x.room]=(unread[x.room]||0)+1}
 nchan=sb.channel("notif-"+p.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+p.id},async function(e){
 var n=e.new,k=n.kind||"mention";
 if(n.room==="dm"&&curDm===n.from_user&&document.getElementById("dmm")){await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
-if(n.room!=="dm"&&k!=="follow"&&curRoom===n.room&&document.getElementById("msgs")){if(k!=="msg")ding();await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
-if(k!=="follow"){unread[n.room]=(unread[n.room]||0)+1;paintBadges()}
+if(n.room!=="dm"&&n.room!=="follow"&&curRoom===n.room&&document.getElementById("msgs")){if(k!=="msg")ding();await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
+if(n.room!=="follow"){unread[n.room]=(unread[n.room]||0)+1;paintBadges()}
 if(k!=="msg"){bellN++;paintBell()}
 ding();
 var f=await sb.from("profiles").select("id,username,verification,avatar_url,plan").eq("id",n.from_user).maybeSingle();
@@ -510,7 +537,7 @@ function stopNotifs(){if(nchan){sb.removeChannel(nchan);nchan=null}unread={};bel
 
 async function inbox(p){
 leave();setRoom(null);
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Meldingen</i></div><div id="nl" class="small c">Laden…</div>';
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Meldingen</i></div><div id="msg"></div><div id="nl" class="small c">Laden…</div>';
 $("#bk").onclick=function(){home(p)};
 var g=await sb.from("notifications").select("*").neq("kind","msg").order("created_at",{ascending:false}).limit(50);
 var box=$("#nl");
@@ -519,20 +546,25 @@ var L=g.data||[];
 sb.rpc("meldingen_gezien").then(function(){bellN=0;paintBell()});
 if(!L.length){box.innerHTML='<div class="card c small">Nog geen meldingen. Hier zie je nieuwe volgers, tags, reacties en privéberichten.</div>';return}
 var ids=[];L.forEach(function(n){if(n.from_user&&ids.indexOf(n.from_user)<0)ids.push(n.from_user)});
+var pend={};if(L.some(function(n){return n.kind==="request"})){var fq=await sb.from("follow_requests").select("requester").eq("target",p.id);(fq.data||[]).forEach(function(x){pend[x.requester]=1})}
 var pf=await sb.from("profiles").select("id,username,verification,avatar_url,plan").in("id",ids),pm={};(pf.data||[]).forEach(function(u){pm[u.id]=u});
 if(!roomsC.length){var rr=await sb.from("rooms").select("*").order("sort");roomsC=(rr.data||[]).filter(function(r){return !r.hidden})}
 function rn(sl){var r=roomsC.filter(function(x){return x.slug===sl})[0];return r?r.name:"een kamer"}
 function txt(n,u){var a='<b>@'+esc(u.username||"iemand")+'</b>';
 if(n.room==="dm")return a+' stuurde je een privébericht';
-if(n.kind==="follow")return a+' volgt je nu';
+if(n.kind==="request")return a+' wil je volgen';
+if(n.kind==="accept")return a+' heeft je volgverzoek geaccepteerd';
+if(n.room==="follow")return a+' volgt je nu';
 if(n.kind==="reply")return a+' reageerde op je in <b>'+esc(rn(n.room))+'</b>';
 return a+' noemde je in <b>'+esc(rn(n.room))+'</b>'}
 box.className="";
 box.innerHTML='<div class="card" style="padding:2px 14px">'+L.map(function(n,i){var u=pm[n.from_user]||{username:"iemand"};
-return '<button class="nr" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span class="tx2">'+txt(n,u)+'<span class="small">'+esc(tijd(n.created_at))+'</span></span>'+(n.seen?'':'<span class="nd"></span>')+'</button>'}).join("")+'</div>';
-box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var n=L[+b.dataset.i],u=pm[n.from_user];
+return '<button class="nr" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span class="tx2">'+txt(n,u)+'<span class="small">'+esc(tijd(n.created_at))+'</span>'+(n.kind==="request"&&pend[n.from_user]?'<span class="rq"><span class="btn" data-ok="1" data-i="'+i+'">Accepteren</span><span class="btn ghost" data-ok="0" data-i="'+i+'">Weigeren</span></span>':'')+'</span>'+(n.seen?'':'<span class="nd"></span>')+'</button>'}).join("")+'</div>';
+box.querySelectorAll("[data-ok]").forEach(function(x){x.onclick=async function(e){e.stopPropagation();var n=L[+x.dataset.i],ok=x.dataset.ok==="1",wrap=x.parentNode;wrap.style.opacity=".5";
+var r=await sb.rpc("volgverzoek",{p_van:n.from_user,p_ok:ok});if(r.error){wrap.style.opacity="";say("Dat lukt nu niet.");return}delete pend[n.from_user];wrap.outerHTML='<span class="small" style="display:block;margin-top:6px">'+(ok?"Geaccepteerd: @"+esc((pm[n.from_user]||{}).username||"")+" volgt je nu.":"Geweigerd.")+'</span>'}});
+box.querySelectorAll(".nr[data-i]").forEach(function(b){b.onclick=function(){var n=L[+b.dataset.i],u=pm[n.from_user];
 if(n.room==="dm"){if(u)dmChat(p,u,function(){inbox(p)});return}
-if(n.kind==="follow"){member(n.from_user,p,function(){inbox(p)});return}
+if(n.room==="follow"){member(n.from_user,p,function(){inbox(p)});return}
 var r=roomsC.filter(function(x){return x.slug===n.room})[0];if(r)room(r,p)}})}
 var DTF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 async function dmList(p){
@@ -894,7 +926,7 @@ var when=av&&av.opens?((av.days&&av.days.length?"Elke "+av.days.map(function(d){
 var S=[
 {i:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',t:"Welkom bij Auré, @"+p.username,b:"Auré is een community voor 18+. Geen eindeloze feed, maar echte gesprekken met mensen uit heel Nederland."},
 {i:'<path d="M4 5h16v11H9l-5 4z"/>',t:"Kies een kamer",b:"Elke kamer heeft een eigen sfeer: je regio, een thema of een exclusieve lounge. Noem iemand met @naam. Zie je iets wat niet kan? Tik op ⋯ naast een bericht om te melden of te blokkeren."},
-{i:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',t:"De Avond",b:when+" komt iedereen samen in één kamer, met een host en een thema. Eén uur, iedereen tegelijk. Wat daar gebeurt, blijft daar."}];
+{i:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',t:"De Avond",b:when+" komt iedereen samen in één kamer, met een host en een thema. Twee uur, iedereen tegelijk. Wat daar gebeurt, blijft daar."}];
 var n=0;
 function draw(){var x=S[n],last=n===S.length-1;
 app.innerHTML='<div class="hero" style="padding-bottom:8px"><div class="orb"></div><div class="wm" style="font-size:34px">Auré</div><div class="gl"></div><div class="tg">The community</div></div>'
