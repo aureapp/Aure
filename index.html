@@ -238,6 +238,10 @@ button.tier{cursor:pointer}
 .bgm .bb{align-self:flex-start;max-width:80%;padding:9px 13px;border-radius:17px;background:var(--other);font-size:15px;line-height:1.4;word-wrap:break-word}
 .bgm .bb.me{align-self:flex-end;background:#7d6aa8;color:#fff}
 .bgtm{font:600 13px system-ui,sans-serif;color:#9b8bc4;letter-spacing:.06em}
+.tbc{border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:radial-gradient(120% 120% at 100% 0%,rgba(201,169,110,.2),transparent 60%),var(--card)}
+.tbc .avl{color:var(--vg)}.tbc .pd{background:var(--vg);box-shadow:0 0 8px var(--vg)}.tbc .bgb{background:var(--acc)}
+.tba{display:flex;align-items:center;margin-top:8px}.tba .mini{margin:0 -6px 0 0;border:2px solid var(--card);width:30px;height:30px}
+.tbn{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.tbn b{display:block;font:400 26px Georgia,serif;color:var(--acc)}
 </style>
 </head>
 <body>
@@ -364,7 +368,7 @@ fillGast(id,false);bindCnt(id,p,function(){member(id,p,back)});mediaGrid(documen
 if(!mine){$("#mdm").onclick=async function(){
 if(master(p)){dmChat(p,u,function(){member(id,p,back)});return}
 var rc=await sb.from("dms").select("id").eq("sender",id).limit(1);
-if(rc.data&&rc.data.length){dmChat(p,u,function(){member(id,p,back)})}else{$("#mdh").hidden=false}}}
+if(rc.data&&rc.data.length){dmChat(p,u,function(){member(id,p,back)});return}var zv=await sb.rpc("zwaai_vrij",{p_ander:id});if(zv.data){dmChat(p,u,function(){member(id,p,back)})}else{$("#mdh").hidden=false}}}
 if(!mine){$("#fo").onclick=async function(){
 this.disabled=true;var e;
 if(isF)e=await sb.from("follows").delete().eq("followed",id);
@@ -563,7 +567,7 @@ function rg(u){return u&&u.plan==='diamond'?' rg-dia':(u&&u.plan==='gold'?' rg-g
 function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n})}
 function banner(p,u,n){
 var slug=n.room,k=n.kind||"mention",r=roomsC.filter(function(x){return x.slug===slug})[0];
-var pk=slug==="follow";if(slug==="blind"){bgBanner(p,k);return}if(!r&&slug!=="dm"&&!pk)return;
+var pk=slug==="follow";if(slug==="blind"){bgBanner(p,k);return}if(k==="terugblik"||slug==="zwaai"){var ob=document.getElementById("bnr");if(ob)ob.remove();ob=document.createElement("div");ob.id="bnr";ob.className="bn";ob.innerHTML=k==="terugblik"?'<b>De Avond is voorbij ✦</b><span class="small">Tik om te zien met wie je sprak</span>':'<b>@'+esc(u.username||"iemand")+'</b> zwaaide terug! 👋<span class="small">Jullie kunnen elkaar nu een bericht sturen</span>';ob.onclick=function(){ob.remove();if(k==="terugblik")terugblik(p);else dmChat(p,u,function(){home(p)})};document.body.appendChild(ob);setTimeout(function(){if(ob.parentNode)ob.remove()},8000);return}if(!r&&slug!=="dm"&&!pk)return;
 var o=document.getElementById("bnr");if(o)o.remove();
 o=document.createElement("div");o.id="bnr";o.className="bn";
 var a='<b>@'+esc(u.username||"iemand")+'</b>',h;
@@ -573,13 +577,13 @@ o.onclick=function(){o.remove();if(slug==="dm")dmChat(p,u,function(){dmList(p)})
 document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove()},7000)}
 async function startNotifs(p){
 if(nchan)return;
-var g=await sb.from("notifications").select("room").eq("read",false);
-unread={};(g.data||[]).forEach(function(x){unread[x.room]=(unread[x.room]||0)+1});paintBadges();refreshBell();
+var g=await sb.from("notifications").select("room,kind").eq("read",false);
+unread={};(g.data||[]).forEach(function(x){if(x.kind==="terugblik"||x.room==="zwaai")return;unread[x.room]=(unread[x.room]||0)+1});paintBadges();refreshBell();
 nchan=sb.channel("notif-"+p.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+p.id},async function(e){
 var n=e.new,k=n.kind||"mention";
 if(n.room==="dm"&&curDm===n.from_user&&document.getElementById("dmm")){await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
-if(n.room!=="dm"&&n.room!=="follow"&&curRoom===n.room&&document.getElementById("msgs")){if(k!=="msg")ding();await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
-if(n.room!=="follow"){unread[n.room]=(unread[n.room]||0)+1;paintBadges()}
+if(n.room!=="dm"&&n.room!=="follow"&&k!=="terugblik"&&curRoom===n.room&&document.getElementById("msgs")){if(k!=="msg")ding();await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
+if(n.room!=="follow"&&n.room!=="zwaai"&&k!=="terugblik"){unread[n.room]=(unread[n.room]||0)+1;paintBadges()}
 if(k!=="msg"){bellN++;paintBell()}
 ding();
 var f=await sb.from("profiles").select("id,username,verification,avatar_url,plan").eq("id",n.from_user).maybeSingle();
@@ -785,6 +789,48 @@ o.querySelectorAll("[data-r]").forEach(function(b){b.onclick=async function(){va
 o.innerHTML='<div class="sheet c"><b>'+(q.error?"Melden lukt niet. Probeer het later opnieuw.":"Bedankt. Het gesprek is gestopt en wij kijken ernaar.")+'</b></div>';setTimeout(async function(){close();await load();render()},1800)}})}
 main();document.body.appendChild(o)}}
 
+async function tbCard(p){var el=document.getElementById("tbcard");if(!el)return;
+var r=await sb.rpc("avond_terugblik");el=document.getElementById("tbcard");if(!el)return;
+var d=r.data;if(!d||!d.personen){el.innerHTML="";return}
+var av=roomsC.filter(function(x){return x.slug==="avond"})[0];if(av&&isOpen(av)){el.innerHTML="";return}
+var L=d.personen;
+el.innerHTML='<button class="bgc tbc" id="tbo"><div class="avl"><span class="pd"></span>De Avond · terugblik</div><div class="avr"><div style="min-width:0"><div class="bgt">'+(L.length?'Vanavond sprak je met…':'Jouw avond in cijfers')+'</div>'+(L.length?'<div class="tba">'+L.slice(0,5).map(function(u){return '<span class="mini'+rg(u)+'">'+avh(u)+'</span>'}).join("")+(L.length>5?'<span class="small" style="margin-left:6px">+'+(L.length-5)+'</span>':'')+'</div>':'<div class="small" style="margin-top:4px">Je stuurde '+d.berichten+' '+(d.berichten===1?'bericht':'berichten')+'</div>')+'</div><span class="bgb" style="display:grid;place-items:center">Bekijk</span></div></button>';
+$("#tbo").onclick=function(){terugblik(p)}}
+async function terugblik(p){
+leave();setRoom(null);
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 6px"><i style="font:italic 400 22px Georgia,serif">Na De Avond</i></div><div id="tbv"><div class="small c">Laden…</div></div><div id="msg"></div>';
+$("#bk").onclick=function(){home(p)};
+var r=await sb.rpc("avond_terugblik"),v=$("#tbv");if(!v)return;
+var d=r.data;
+if(r.error||!d){v.innerHTML='<div class="card c small">Hier zie je na De Avond met wie je sprak. Doe donderdag mee om 21:00!</div>';return}
+var mn=Math.max(1,Math.round((new Date(d.laatste)-new Date(d.eerste))/60000));
+var ga=await sb.rpc("avond_aantal",{uid:p.id}),na=ga.data||0,rest=Math.max(0,VG_MIN-na);
+var fs=await sb.from("follows").select("followed").eq("follower",p.id),fol={};(fs.data||[]).forEach(function(x){fol[x.followed]=1});
+var rq=await sb.from("follow_requests").select("target").eq("requester",p.id),req={};(rq.data||[]).forEach(function(x){req[x.target]=1});
+var L=d.personen||[];
+var h='<div class="card" style="margin-bottom:12px"><div class="sec" style="margin:0 0 10px">Jouw avond in cijfers</div><div class="tbn"><div><b>'+(d.berichten>1?mn+' min':'–')+'</b><span class="small">erbij</span></div><div><b>'+d.berichten+'</b><span class="small">'+(d.berichten===1?'bericht':'berichten')+'</span></div><div><b>'+L.length+'</b><span class="small">'+(L.length===1?'persoon':'mensen')+'</span></div></div>'
++'<div class="small c" style="margin-top:10px">'+(rest?'Nog '+rest+(rest===1?' Avond':' Avonden')+' tot het stempel <b style="color:var(--vg)">Vaste gast</b>.':'Je bent <b style="color:var(--vg)">Vaste gast</b> ✦')+'</div></div>';
+if(!L.length)h+='<div class="card c small">Er was vanavond verder niemand. Volgende keer beter!</div>';
+else h+='<div class="sec">Met wie je sprak</div><p class="small" style="margin:6px 2px 0">Zwaai naar iemand. Zwaaien jullie allebei, dan krijgen jullie een melding en kunnen jullie elkaar een privébericht sturen.</p>'+L.map(function(u,i){
+return '<div class="card tbp" style="margin-top:10px"><button class="back" data-m="'+i+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:0;font-weight:400;color:var(--ink)"><span class="mini'+rg(u)+'" style="width:44px;height:44px">'+avh(u)+'</span><span style="flex:1;min-width:0"><b>@'+esc(u.username)+'</b>'+(u.verification==="verified"?'<span class="ck">✓</span>':'')+' '+tierHtml(u)+'<span class="small" style="display:block;margin-top:2px">'+(u.keer?'Jullie spraken '+u.keer+(u.keer===1?' keer':' keer'):'Was er ook bij')+'</span></span></button>'
++(u.gedeeld&&u.gedeeld.length?'<div class="chips" style="justify-content:flex-start;margin-top:8px">'+u.gedeeld.map(function(x){return '<span class="chip on">'+esc(x)+'</span>'}).join("")+'</div>':'')
++'<div id="tbs'+i+'" style="display:flex;gap:8px;margin-top:10px"></div></div>'}).join("");
+v.innerHTML=h;
+function fl(u){return fol[u.id]?"Volgend":(u.is_private?(req[u.id]?"Verzoek verstuurd":"Volgverzoek"):"Volgen")}
+function row(i){var u=L[i],el=document.getElementById("tbs"+i);if(!el)return;
+el.innerHTML='<button class="btn'+(fol[u.id]||req[u.id]?' ghost':'')+'" data-f="'+i+'" style="margin:0;flex:1;padding:10px;font-size:14px"'+(fol[u.id]?' disabled':'')+'>'+fl(u)+'</button>'
++(u.wederzijds?'<button class="btn" data-d="'+i+'" style="margin:0;flex:1;padding:10px;font-size:14px;background:#7d6aa8">Bericht</button>':'<button class="btn'+(u.gezwaaid?' ghost':'')+'" data-z="'+i+'" style="margin:0;flex:1;padding:10px;font-size:14px'+(u.gezwaaid?'':';background:#7d6aa8')+'"'+(u.gezwaaid?' disabled':'')+'>'+(u.gezwaaid?'Gezwaaid 👋':'Zwaaien 👋')+'</button>');
+var f=el.querySelector("[data-f]");if(!fol[u.id])f.onclick=async function(){f.disabled=true;var e;
+if(u.is_private)e=req[u.id]?await sb.from("follow_requests").delete().eq("target",u.id):await sb.from("follow_requests").insert({target:u.id});else e=await sb.from("follows").insert({followed:u.id});
+if(e.error&&e.error.code!=="23505"){f.disabled=false;say("Dat lukt nu niet.");return}
+if(u.is_private){if(req[u.id])delete req[u.id];else req[u.id]=1}else fol[u.id]=1;row(i)};
+var z=el.querySelector("[data-z]");if(z&&!u.gezwaaid)z.onclick=async function(){z.disabled=true;var q=await sb.rpc("zwaai",{p_naar:u.id});
+if(q.error||!q.data||!q.data.ok){z.disabled=false;say("Zwaaien lukt nu niet.");return}
+u.gezwaaid=true;u.wederzijds=!!q.data.wederzijds;row(i);toast(u.wederzijds?"Jullie zwaaiden allebei! Je kunt @"+u.username+" nu een bericht sturen.":"Gezwaaid! Zwaait @"+u.username+" terug, dan krijgen jullie allebei een melding.",4000)};
+var dm=el.querySelector("[data-d]");if(dm)dm.onclick=function(){dmChat(p,u,function(){terugblik(p)})}}
+L.forEach(function(_,i){row(i)});
+v.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){member(L[+b.dataset.m].id,p,function(){terugblik(p)})}})}
+
 async function inbox(p){
 leave();setRoom(null);
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Meldingen</i></div><div id="msg"></div><div id="nl" class="small c">Laden…</div>';
@@ -800,7 +846,7 @@ var pend={};if(L.some(function(n){return n.kind==="request"})){var fq=await sb.f
 var pf=await sb.from("profiles").select("id,username,verification,avatar_url,plan").in("id",ids),pm={};(pf.data||[]).forEach(function(u){pm[u.id]=u});
 if(!roomsC.length){var rr=await sb.from("rooms").select("*").order("sort");roomsC=(rr.data||[]).filter(function(r){return !r.hidden})}
 function rn(sl){var r=roomsC.filter(function(x){return x.slug===sl})[0];return r?r.name:"een kamer"}
-function txt(n,u){if(n.room==="blind")return n.kind==="blind_match"?'<b>Blind gesprek:</b> we hebben iemand voor je gevonden':(n.kind==="blind_uitnodiging"?'<b>Iemand wil een blind gesprek met je</b>':'<b>Blind gesprek:</b> er was nu niemand beschikbaar. Probeer het later opnieuw.');var a='<b>@'+esc(u.username||"iemand")+'</b>';
+function txt(n,u){if(n.kind==="terugblik")return '<b>De Avond is voorbij.</b> Kijk met wie je sprak.';if(n.room==="zwaai")return '<b>@'+esc(u.username||"iemand")+'</b> zwaaide terug! Jullie kunnen elkaar nu een bericht sturen.';if(n.room==="blind")return n.kind==="blind_match"?'<b>Blind gesprek:</b> we hebben iemand voor je gevonden':(n.kind==="blind_uitnodiging"?'<b>Iemand wil een blind gesprek met je</b>':'<b>Blind gesprek:</b> er was nu niemand beschikbaar. Probeer het later opnieuw.');var a='<b>@'+esc(u.username||"iemand")+'</b>';
 if(n.room==="dm")return a+' stuurde je een privébericht';
 if(n.kind==="request")return a+' wil je volgen';
 if(n.kind==="accept")return a+' heeft je volgverzoek geaccepteerd';
@@ -808,12 +854,12 @@ if(n.room==="follow")return a+' volgt je nu';
 if(n.kind==="reply")return a+' reageerde op je in <b>'+esc(rn(n.room))+'</b>';
 return a+' noemde je in <b>'+esc(rn(n.room))+'</b>'}
 box.className="";
-box.innerHTML='<div class="card" style="padding:2px 14px">'+L.map(function(n,i){var u=pm[n.from_user]||{username:"iemand"};if(n.room==="blind")u={username:"?"};
-return '<button class="nr" data-i="'+i+'"><span class="mini'+(n.room==="blind"?'" style="background:radial-gradient(circle at 35% 30%,#d9cff0,#9b8bc4 55%,#5d4d86)':rg(u))+'">'+(n.room==="blind"?'✦':avh(u))+'</span><span class="tx2">'+txt(n,u)+'<span class="small">'+esc(tijd(n.created_at))+'</span>'+(n.kind==="request"&&pend[n.from_user]?'<span class="rq"><span class="btn" data-ok="1" data-i="'+i+'">Accepteren</span><span class="btn ghost" data-ok="0" data-i="'+i+'">Weigeren</span></span>':'')+'</span>'+(n.seen?'':'<span class="nd"></span>')+'</button>'}).join("")+'</div>';
+box.innerHTML='<div class="card" style="padding:2px 14px">'+L.map(function(n,i){var u=pm[n.from_user]||{username:"iemand"};if(n.room==="blind"||n.kind==="terugblik")u={username:"?"};
+return '<button class="nr" data-i="'+i+'"><span class="mini'+(n.room==="blind"?'" style="background:radial-gradient(circle at 35% 30%,#d9cff0,#9b8bc4 55%,#5d4d86)':rg(u))+'">'+(n.room==="blind"||n.kind==="terugblik"?'✦':avh(u))+'</span><span class="tx2">'+txt(n,u)+'<span class="small">'+esc(tijd(n.created_at))+'</span>'+(n.kind==="request"&&pend[n.from_user]?'<span class="rq"><span class="btn" data-ok="1" data-i="'+i+'">Accepteren</span><span class="btn ghost" data-ok="0" data-i="'+i+'">Weigeren</span></span>':'')+'</span>'+(n.seen?'':'<span class="nd"></span>')+'</button>'}).join("")+'</div>';
 box.querySelectorAll("[data-ok]").forEach(function(x){x.onclick=async function(e){e.stopPropagation();var n=L[+x.dataset.i],ok=x.dataset.ok==="1",wrap=x.parentNode;wrap.style.opacity=".5";
 var r=await sb.rpc("volgverzoek",{p_van:n.from_user,p_ok:ok});if(r.error){wrap.style.opacity="";say("Dat lukt nu niet.");return}delete pend[n.from_user];wrap.outerHTML='<span class="small" style="display:block;margin-top:6px">'+(ok?"Geaccepteerd: @"+esc((pm[n.from_user]||{}).username||"")+" volgt je nu.":"Geweigerd.")+'</span>'}});
 box.querySelectorAll(".nr[data-i]").forEach(function(b){b.onclick=function(){var n=L[+b.dataset.i],u=pm[n.from_user];
-if(n.room==="blind"){blind(p);return}
+if(n.room==="blind"){blind(p);return}if(n.kind==="terugblik"){terugblik(p);return}if(n.room==="zwaai"){if(u)dmChat(p,u,function(){inbox(p)});return}
 if(n.room==="dm"){if(u)dmChat(p,u,function(){inbox(p)});return}
 if(n.room==="follow"){member(n.from_user,p,function(){inbox(p)});return}
 var r=roomsC.filter(function(x){return x.slug===n.room})[0];if(r)room(r,p)}})}
@@ -1021,7 +1067,7 @@ function xcard(r,i){var ok=can(r,p);
 return '<button class="xr'+(ok?' ok':'')+'" data-i="'+i+'" style="--t:'+(TONE[r.slug]||"#c9a96e")+'"><b>'+esc(r.name)+'<i class="nbd" id="b-'+r.slug+'" hidden></i></b><span class="small">'+(ok?'':LOCKI)+esc(ok?(r.opens?hh(r.opens)+" – "+hh(r.closes):"Open voor jou"):shortNeed(r,p))+'</span><span class="cnt" id="c-'+r.slug+'"></span></button>'}
 var EXC=["latenight","gold","goldclub","vip"],av=null,reg=[],ex=[],h="";
 g.data.forEach(function(r,i){if(r.slug==="avond")av=i;else if(EXC.indexOf(r.slug)>-1)ex.push(i);else reg.push(i)});
-if(av!==null)h+='<div id="avc"></div>';h+='<div id="bgcard"></div>';
+if(av!==null)h+='<div id="avc"></div>';h+='<div id="tbcard"></div><div id="bgcard"></div>';
 if(reg.length)h+='<div class="sec">Kamers</div>'+reg.map(function(i){return card(g.data[i],i)}).join("");
 ex.sort(function(x,y){return EXC.indexOf(g.data[x].slug)-EXC.indexOf(g.data[y].slug)});
 if(ex.length)h+='<div class="sec" style="display:flex;justify-content:space-between"><span>Exclusief</span><span style="letter-spacing:.04em;text-transform:none">Swipe →</span></div><div class="xrow">'+ex.map(function(i){return xcard(g.data[i],i)}).join("")+'</div>';
@@ -1032,7 +1078,7 @@ var today=(!r.days||!r.days.length||r.days.indexOf(n.d)>-1)&&r.opens&&n.m<mins(r
 var lab=op?"Nu live":(today?"Vanavond":(r.days&&r.days.length===1?DAYN[r.days[0]]:"Binnenkort"))+" · live";
 el.innerHTML='<div class="avf'+(op?' on':'')+'"><div class="avl"><span class="pd"></span>'+esc(lab)+'</div><div class="avr"><div style="min-width:0"><div class="avt">'+esc(r.name)+'</div>'+(r.topic?'<div class="avq">“'+esc(r.topic)+'”</div>':'')+'<div class="small">'+(r.opens?hh(r.opens)+' – '+hh(r.closes)+' · ':'')+(op?'nu bezig <span class="cnt" id="c-avond" style="display:inline;margin:0;padding:0"></span>':(u!=null?'begint over <b style="color:var(--ink)">'+fmtUntil(u)+'</b>':''))+'</div></div>'+(op?'<button class="avb" id="avg">Ga naar binnen</button>':'')+'</div></div>';
 if(op)$("#avg").onclick=function(){room(r,p)};paint();paintBadges()}
-bgCard(p);if(av!==null){avRender();clearInterval(avT);avT=setInterval(function(){if(!document.getElementById("avc")){clearInterval(avT);return}avRender()},30000)}
+bgCard(p);tbCard(p);if(av!==null){avRender();clearInterval(avT);avT=setInterval(function(){if(!document.getElementById("avc")){clearInterval(avT);return}avRender()},30000)}
 paint();paintBadges()}
 
 async function room(r,p){
