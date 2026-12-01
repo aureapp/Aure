@@ -242,6 +242,9 @@ button.tier{cursor:pointer}
 .tbc .avl{color:var(--vg)}.tbc .pd{background:var(--vg);box-shadow:0 0 8px var(--vg)}.tbc .bgb{background:var(--acc)}
 .tba{display:flex;align-items:center;margin-top:8px}.tba .mini{margin:0 -6px 0 0;border:2px solid var(--card);width:30px;height:30px}
 .tbn{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.tbn b{display:block;font:400 26px Georgia,serif;color:var(--acc)}
+.grav{background:linear-gradient(135deg,#8fb8d0,#6f86b8 55%,#4d5d8a)!important;color:#fff;font:14px Georgia,serif}
+.grk{display:flex;align-items:center;gap:10px;width:100%;padding:9px 6px;border-radius:12px;color:var(--ink);font-weight:400}
+.grk.on{background:rgba(201,169,110,.14)}.grk.on .grc:after{content:"✓";color:var(--vg);font-weight:700}
 </style>
 </head>
 <body>
@@ -564,10 +567,10 @@ function refreshBell(){sb.from("notifications").select("id",{count:"exact",head:
 var TIER={bronze:["Bronze","#b0814a"],gold:["Gold","#c9a24a"],diamond:["Diamond","#6fa8c8"]};
 function tierHtml(u,btn){var t=TIER[u&&u.plan]||TIER.bronze;return '<'+(btn?'button id="tierb"':'span')+' class="tier" style="--tc:'+t[1]+'"><i></i>'+t[0]+'</'+(btn?'button':'span')+'>'}
 function rg(u){return u&&u.plan==='diamond'?' rg-dia':(u&&u.plan==='gold'?' rg-gold':'')}
-function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n})}
+function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;if(e.id==="b-dm")n+=unread.groep||0;e.textContent=n;e.hidden=!n})}
 function banner(p,u,n){
 var slug=n.room,k=n.kind||"mention",r=roomsC.filter(function(x){return x.slug===slug})[0];
-var pk=slug==="follow";if(slug==="blind"){bgBanner(p,k);return}if(k==="terugblik"||slug==="zwaai"){var ob=document.getElementById("bnr");if(ob)ob.remove();ob=document.createElement("div");ob.id="bnr";ob.className="bn";ob.innerHTML=k==="terugblik"?'<b>De Avond is voorbij ✦</b><span class="small">Tik om te zien met wie je sprak</span>':'<b>@'+esc(u.username||"iemand")+'</b> zwaaide terug! 👋<span class="small">Jullie kunnen elkaar nu een bericht sturen</span>';ob.onclick=function(){ob.remove();if(k==="terugblik")terugblik(p);else dmChat(p,u,function(){home(p)})};document.body.appendChild(ob);setTimeout(function(){if(ob.parentNode)ob.remove()},8000);return}if(!r&&slug!=="dm"&&!pk)return;
+var pk=slug==="follow";if(slug==="blind"){bgBanner(p,k);return}if(slug==="groep"){if(k!=="groep_nieuw")return;var og=document.getElementById("bnr");if(og)og.remove();og=document.createElement("div");og.id="bnr";og.className="bn";og.innerHTML='<b>@'+esc(u.username||"iemand")+'</b> heeft je toegevoegd aan een groepje<span class="small">Tik om te openen</span>';og.onclick=function(){og.remove();dmList(p)};document.body.appendChild(og);setTimeout(function(){if(og.parentNode)og.remove()},8000);return}if(k==="terugblik"||slug==="zwaai"){var ob=document.getElementById("bnr");if(ob)ob.remove();ob=document.createElement("div");ob.id="bnr";ob.className="bn";ob.innerHTML=k==="terugblik"?'<b>De Avond is voorbij ✦</b><span class="small">Tik om te zien met wie je sprak</span>':'<b>@'+esc(u.username||"iemand")+'</b> zwaaide terug! 👋<span class="small">Jullie kunnen elkaar nu een bericht sturen</span>';ob.onclick=function(){ob.remove();if(k==="terugblik")terugblik(p);else dmChat(p,u,function(){home(p)})};document.body.appendChild(ob);setTimeout(function(){if(ob.parentNode)ob.remove()},8000);return}if(!r&&slug!=="dm"&&!pk)return;
 var o=document.getElementById("bnr");if(o)o.remove();
 o=document.createElement("div");o.id="bnr";o.className="bn";
 var a='<b>@'+esc(u.username||"iemand")+'</b>',h;
@@ -581,6 +584,7 @@ var g=await sb.from("notifications").select("room,kind").eq("read",false);
 unread={};(g.data||[]).forEach(function(x){if(x.kind==="terugblik"||x.room==="zwaai")return;unread[x.room]=(unread[x.room]||0)+1});paintBadges();refreshBell();
 nchan=sb.channel("notif-"+p.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+p.id},async function(e){
 var n=e.new,k=n.kind||"mention";
+if(n.room==="groep"&&k==="msg"&&curGr&&document.getElementById("grm")){await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
 if(n.room==="dm"&&curDm===n.from_user&&document.getElementById("dmm")){await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
 if(n.room!=="dm"&&n.room!=="follow"&&k!=="terugblik"&&curRoom===n.room&&document.getElementById("msgs")){if(k!=="msg")ding();await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
 if(n.room!=="follow"&&n.room!=="zwaai"&&k!=="terugblik"){unread[n.room]=(unread[n.room]||0)+1;paintBadges()}
@@ -831,6 +835,120 @@ var dm=el.querySelector("[data-d]");if(dm)dm.onclick=function(){dmChat(p,u,funct
 L.forEach(function(_,i){row(i)});
 v.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){member(L[+b.dataset.m].id,p,function(){terugblik(p)})}})}
 
+var curGr=null,grChan=null;
+async function grList(p){var el=document.getElementById("grl");if(!el)return;
+var r=await sb.rpc("groep_lijst");el=document.getElementById("grl");if(!el)return;var L=r.data||[];
+var h='<div class="sec" style="display:flex;justify-content:space-between;align-items:center;margin-top:0"><span>Groepjes</span>'+(master(p)?'<button class="back" id="grn" style="letter-spacing:0;text-transform:none;font-size:13px;padding:0">+ Nieuw groepje</button>':'')+'</div>';
+if(!L.length)h+='<div class="card c small" style="margin:8px 0 14px">'+(master(p)?'Maak een groepje met maximaal 8 mensen die jou volgen. Jullie kunnen er ook voice memo’s sturen.':'Nog geen groepjes. Diamond-leden en leden met een vinkje kunnen je toevoegen aan een groepje.')+'</div>';
+else h+='<div class="card" style="padding:4px 14px;margin:8px 0 14px">'+L.map(function(g,i){
+return '<button class="back" data-g="'+i+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0;font-weight:400;color:var(--ink)"><span class="mini grav">'+esc((g.naam||"?")[0].toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+esc(g.naam)+'</b><span class="small"> · '+g.leden+'</span><span class="small" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:'+(g.ongelezen?'600':'400')+'">'+(g.laatste?esc((g.van?'@'+g.van+': ':'')+g.laatste):'Nog geen berichten')+'</span></span>'+(g.ongelezen?'<i class="nbd">'+g.ongelezen+'</i>':'')+'</button>'}).join("")+'</div>';
+h+='<div class="sec" style="margin-top:0">Privé</div>';
+el.innerHTML=h;
+if($("#grn"))$("#grn").onclick=function(){grNieuw(p)};
+el.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){grChat(p,L[+b.dataset.g].id,function(){dmList(p)})}})}
+async function grKies(p,titel,gid,klaar){
+var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="sheet" style="max-height:80vh;overflow:auto"><div class="small c">Laden…</div></div>';document.body.appendChild(o);
+o.onclick=function(e){if(e.target===o)o.remove()};
+var r=await sb.rpc("groep_kandidaten",{p_groep:gid||null}),L=r.data||[],sel=[];
+var sh=o.firstChild;
+sh.innerHTML='<b style="font:italic 400 19px Georgia,serif">'+esc(titel)+'</b>'+(gid?'':'<label>Naam van het groepje</label><input type="text" id="grnm" maxlength="40" placeholder="bijv. Vrijdag borrel">')
++'<label>Wie doet er mee? <span class="small">(alleen mensen die jou volgen)</span></label>'
++(L.length?'<div id="grk">'+L.map(function(u,i){return '<button type="button" class="back grk" data-k="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="flex:1;text-align:left">@'+esc(u.username)+'</span><span class="grc"></span></button>'}).join("")+'</div>':'<div class="small" style="margin:8px 0">Er volgt je nog niemand die je kunt toevoegen.</div>')
++'<div class="small" id="grt" style="margin-top:8px"></div><button class="btn" id="grok"'+(L.length?'':' disabled')+'>'+(gid?'Toevoegen':'Groepje maken')+'</button><button class="back" id="grx" style="width:100%;margin-top:6px">Annuleren</button><div id="grmsg" class="msg"></div>';
+var max=gid?8:7;
+function cnt(){var e=sh.querySelector("#grt");if(e)e.textContent=sel.length?sel.length+" gekozen":""}
+sh.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){var id=L[+b.dataset.k].id,k=sel.indexOf(id);
+if(k>-1){sel.splice(k,1);b.classList.remove("on")}else{if(!gid&&sel.length>=7){sh.querySelector("#grmsg").textContent="Een groepje heeft maximaal 8 personen (jij + 7).";return}sel.push(id);b.classList.add("on")}cnt()}});
+sh.querySelector("#grx").onclick=function(){o.remove()};
+sh.querySelector("#grok").onclick=async function(){var bt=this,m=sh.querySelector("#grmsg");
+if(!sel.length){m.textContent="Kies minstens 1 persoon.";return}
+var nm=gid?null:sh.querySelector("#grnm").value.trim();if(!gid&&!nm){m.textContent="Geef je groepje een naam.";return}
+bt.disabled=true;var q=gid?await sb.rpc("groep_voegtoe",{p_groep:gid,p_leden:sel}):await sb.rpc("groep_maak",{p_naam:nm,p_leden:sel});
+if(q.error){bt.disabled=false;m.textContent=(q.error.message&&q.error.message.length<90)?q.error.message:"Dat lukt nu niet.";return}
+o.remove();klaar(gid||q.data)}}
+function grNieuw(p){grKies(p,"Nieuw groepje",null,function(id){grChat(p,id,function(){dmList(p)})})}
+async function grChat(p,gid,back){
+leave();setRoom(null);curGr=gid;
+app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug" style="font-size:20px;padding:6px 12px 6px 0">←</button><button class="back t" id="grh" style="padding:0;color:var(--ink);font-weight:400"><i id="grnaam">Groepje</i><span class="small" id="grsub" style="display:block"></span></button><span class="sp"></span></div><div class="card" style="padding:0;position:relative"><div id="grm" style="display:flex;flex-direction:column;padding:12px;min-height:240px;max-height:55vh;overflow-y:auto"></div></div><div class="pill">'+(master(p)?'<button class="mic" id="mic" aria-label="Voice memo opnemen"><svg viewBox="0 0 24 24" width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button><button class="rcx" id="rcx" aria-label="Opname annuleren" hidden>✕</button><span class="recl" id="recl" hidden>● <b id="rt">0:00</b> Opnemen…</span>':'')+'<input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div><div id="msg"></div>';
+$("#bk").onclick=function(){if(rec){cancelRec=true;rec.stop()}curGr=null;back()};
+var box=$("#grm"),seen={},info=null,pm={},TF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",hour:"2-digit",minute:"2-digit"}),lastU=null;
+var PAL=["#7fb6a4","#8fa8d6","#b59bd6","#d9807a","#a8c27a","#7fc0cf","#9aa0b8","#c4a1a1"];
+function colOf(id){var h=0;id=String(id||"");for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
+function mmss(x){x=Math.max(0,Math.round(x||0));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
+async function loadInfo(){var q=await sb.rpc("groep_info",{p_groep:gid});info=q.data;if(!info){box.innerHTML='<div class="small c" style="margin:auto">Je zit niet (meer) in dit groepje.</div>';return false}
+(info.leden||[]).forEach(function(u){pm[u.id]=u});$("#grnaam").textContent=info.naam;$("#grsub").textContent=(info.leden||[]).length+" leden · tik voor info";return true}
+if(!await loadInfo())return;
+function voiceEl(path,body){var w=document.createElement("div");w.className="vm";var d0=(/\((\d+:\d\d)\)/.exec(body||"")||[])[1]||"";
+w.innerHTML='<button class="vp" aria-label="Afspelen">▶</button><span class="vb"><i></i></span><span class="vt">'+esc(d0)+'</span>';
+var a=null,btn=w.querySelector(".vp"),bar=w.querySelector(".vb i"),tt=w.querySelector(".vt");
+btn.onclick=async function(e){e.stopPropagation();
+if(!a){btn.textContent="…";var u=await sb.storage.from("voice").createSignedUrl(path,3600);if(u.error||!u.data){btn.textContent="▶";say("Afspelen lukt niet.");return}
+a=new Audio(u.data.signedUrl);a.preload="auto";
+a.ontimeupdate=function(){if(a.duration&&isFinite(a.duration))bar.style.width=(a.currentTime/a.duration*100)+"%";tt.textContent=mmss(a.currentTime)};
+a.onended=function(){btn.textContent="▶";bar.style.width="0";tt.textContent=d0};a.onpause=function(){btn.textContent="▶"};a.onplay=function(){btn.textContent="❚❚"}}
+if(a.paused)a.play().catch(function(){btn.textContent="▶";say("Afspelen lukt niet.")});else a.pause()};return w}
+function add(m){if(!m||seen[m.id])return;seen[m.id]=1;if(blk[m.user_id])return;
+var me=m.user_id===p.id,u=pm[m.user_id]||{username:"oud lid"},f=box.querySelector(".small.c");if(f)f.remove();
+var d=document.createElement("div");d.className="g"+(me?" me":"");
+if(!me&&lastU!==m.user_id){var nm=document.createElement("div");nm.className="nm";nm.style.color="color-mix(in srgb,"+colOf(m.user_id)+" 72%,var(--ink))";nm.textContent="@"+u.username;d.appendChild(nm)}
+var row=document.createElement("div");row.className="row f";
+if(!me){var sl=document.createElement("span");sl.className="slot";sl.innerHTML='<span class="av2'+rg(u)+'" style="--c:'+colOf(m.user_id)+'">'+avh(u)+'</span>';sl.onclick=function(){if(pm[m.user_id])member(m.user_id,p,function(){grChat(p,gid,back)})};row.appendChild(sl)}
+var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+esc(m.body)+'</div>';if(m.audio_path){var bb=c.querySelector(".bb");bb.innerHTML="";bb.appendChild(voiceEl(m.audio_path,m.body))}row.appendChild(c);
+if(!me){var fb=document.createElement("button");fb.className="fl";fb.textContent="⋯";fb.setAttribute("aria-label","Melden");fb.onclick=function(){meld(m)};row.appendChild(fb)}
+d.appendChild(row);var tm=document.createElement("div");tm.className="tm2";tm.textContent=TF.format(new Date(m.created_at));d.appendChild(tm);
+lastU=m.user_id;box.appendChild(d);box.scrollTop=box.scrollHeight}
+function meld(m){var o=document.createElement("div");o.className="ov";var R=[["spam","Spam of reclame"],["intimidatie","Intimidatie of pesten"],["seksueel","Seksuele of ongewenste inhoud"],["minderjarig","Lijkt minderjarig"],["anders","Anders"]];
+o.innerHTML='<div class="sheet"><b>Waarom meld je dit bericht?</b>'+R.map(function(r){return '<button class="btn ghost" data-r="'+r[0]+'">'+r[1]+'</button>'}).join("")+'<button class="back" id="a3" style="width:100%;margin-top:6px">Annuleren</button></div>';
+o.querySelector("#a3").onclick=function(){o.remove()};
+o.querySelectorAll("[data-r]").forEach(function(b){b.onclick=async function(){var q=await sb.rpc("groep_meld",{p_bericht:m.id,p_reden:b.dataset.r});o.innerHTML='<div class="sheet c"><b>'+(q.error?"Melden lukt niet. Probeer het later opnieuw.":"Bedankt, we kijken ernaar.")+'</b></div>';setTimeout(function(){o.remove()},1600)}});document.body.appendChild(o)}
+var GSEL="id,groep_id,user_id,body,audio_path,created_at";
+var g=await sb.from("groep_berichten").select(GSEL).eq("groep_id",gid).order("id",{ascending:false}).limit(100);
+if(g.data)g.data.reverse().forEach(add);
+if(!box.children.length)box.innerHTML='<div class="small c" style="margin:auto">Nog geen berichten. Zeg hallo tegen het groepje!</div>';
+function gelezen(){sb.rpc("groep_gelezen",{p_groep:gid}).then(function(){unread.groep=0;paintBadges()})}
+gelezen();
+grChan=sb.channel("groep-"+gid).on("postgres_changes",{event:"INSERT",schema:"public",table:"groep_berichten",filter:"groep_id=eq."+gid},async function(e){
+if(!pm[e.new.user_id])await loadInfo();add(e.new);gelezen()}).subscribe();
+$("#grh").onclick=function(){var o=document.createElement("div");o.className="ov";o.onclick=function(e){if(e.target===o)o.remove()};
+o.innerHTML='<div class="sheet" style="max-height:80vh;overflow:auto"><b style="font:italic 400 19px Georgia,serif">'+esc(info.naam)+'</b><div class="small">'+(info.leden||[]).length+' van maximaal 8 leden</div>'
++(info.leden||[]).map(function(u,i){return '<button class="back grk" data-u="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="flex:1;text-align:left">@'+esc(u.username)+(u.id===p.id?' (jij)':'')+'</span>'+(u.maker?'<span class="small">maker</span>':'')+'</button>'}).join("")
++(info.maker&&(info.leden||[]).length<8?'<button class="btn ghost" id="gra">Mensen toevoegen</button>':'')+'<button class="btn ghost" id="grv" style="color:#c96a6a;border-color:#c96a6a">Groepje verlaten</button><button class="back" id="grc" style="width:100%;margin-top:6px">Sluiten</button></div>';
+o.querySelector("#grc").onclick=function(){o.remove()};
+o.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){var u=info.leden[+b.dataset.u];if(u.id===p.id)return;o.remove();member(u.id,p,function(){grChat(p,gid,back)})}});
+if(o.querySelector("#gra"))o.querySelector("#gra").onclick=function(){o.remove();grKies(p,"Mensen toevoegen",gid,async function(){await loadInfo()})};
+o.querySelector("#grv").onclick=async function(){if(!confirm("Weet je zeker dat je dit groepje wilt verlaten?"))return;await sb.rpc("groep_verlaat",{p_groep:gid});o.remove();curGr=null;dmList(p)};
+document.body.appendChild(o)};
+async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
+var i=await sb.from("groep_berichten").insert({groep_id:gid,body:t}).select(GSEL).single();
+$("#sd").disabled=false;if(i.error){say("Versturen lukt niet.");return}
+say("");$("#tx").value="";add(i.data);$("#tx").focus()}
+var rec=null,chunks=[],recT=null,recS=0,stream=null,cancelRec=false;
+function recUi(on){["mic","tx"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=on});["rcx","recl"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=!on});if(on)$("#rt").textContent="0:00"}
+function recMime(){var c=["audio/mp4","audio/webm;codecs=opus","audio/webm"];for(var i=0;i<c.length;i++){try{if(MediaRecorder.isTypeSupported(c[i]))return c[i]}catch(e){}}return ""}
+async function startRec(){
+if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Opnemen werkt niet in deze browser.");return}
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){say("Geef Auré toegang tot je microfoon om een voice memo op te nemen.");return}
+var mt=recMime();chunks=[];cancelRec=false;
+try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch(e){stream.getTracks().forEach(function(t){t.stop()});say("Opnemen werkt niet op dit toestel.");return}
+rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});clearInterval(recT);var secs=recS,r0=rec;rec=null;recUi(false);
+if(cancelRec||!chunks.length)return;var type=((r0&&r0.mimeType)||mt||"audio/mp4").split(";")[0];sendVoice(new Blob(chunks,{type:type}),type,secs)};
+say("");rec.start(250);recS=0;recUi(true);
+recT=setInterval(function(){recS++;var e=document.getElementById("rt");if(e)e.textContent=mmss(recS);if(recS>=60&&rec)rec.stop()},1000)}
+async function sendVoice(b,type,secs){
+if(secs<1){say("Te kort. Neem iets langer op.");return}
+$("#sd").disabled=true;say("Voice memo versturen…",true);
+var ext=type.indexOf("webm")>-1?"webm":(type.indexOf("ogg")>-1?"ogg":"m4a");
+var path=p.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+var up=await sb.storage.from("voice").upload(path,b,{contentType:type});
+if(up.error){$("#sd").disabled=false;say("Uploaden lukt niet. Probeer het opnieuw.");return}
+var i=await sb.from("groep_berichten").insert({groep_id:gid,body:"🎤 Spraakbericht ("+mmss(secs)+")",audio_path:path}).select(GSEL).single();
+$("#sd").disabled=false;
+if(i.error){sb.storage.from("voice").remove([path]).then(function(){});say("Versturen lukt niet.");return}
+say("");add(i.data)}
+if($("#mic")){$("#mic").onclick=startRec;$("#rcx").onclick=function(){cancelRec=true;if(rec)rec.stop()}}
+$("#sd").onclick=function(){if(rec){rec.stop();return}send()};$("#tx").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();send()}}}
+
 async function inbox(p){
 leave();setRoom(null);
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Meldingen</i></div><div id="msg"></div><div id="nl" class="small c">Laden…</div>';
@@ -846,7 +964,7 @@ var pend={};if(L.some(function(n){return n.kind==="request"})){var fq=await sb.f
 var pf=await sb.from("profiles").select("id,username,verification,avatar_url,plan").in("id",ids),pm={};(pf.data||[]).forEach(function(u){pm[u.id]=u});
 if(!roomsC.length){var rr=await sb.from("rooms").select("*").order("sort");roomsC=(rr.data||[]).filter(function(r){return !r.hidden})}
 function rn(sl){var r=roomsC.filter(function(x){return x.slug===sl})[0];return r?r.name:"een kamer"}
-function txt(n,u){if(n.kind==="terugblik")return '<b>De Avond is voorbij.</b> Kijk met wie je sprak.';if(n.room==="zwaai")return '<b>@'+esc(u.username||"iemand")+'</b> zwaaide terug! Jullie kunnen elkaar nu een bericht sturen.';if(n.room==="blind")return n.kind==="blind_match"?'<b>Blind gesprek:</b> we hebben iemand voor je gevonden':(n.kind==="blind_uitnodiging"?'<b>Iemand wil een blind gesprek met je</b>':'<b>Blind gesprek:</b> er was nu niemand beschikbaar. Probeer het later opnieuw.');var a='<b>@'+esc(u.username||"iemand")+'</b>';
+function txt(n,u){if(n.room==="groep")return '<b>@'+esc(u.username||"iemand")+'</b> heeft je toegevoegd aan een groepje';if(n.kind==="terugblik")return '<b>De Avond is voorbij.</b> Kijk met wie je sprak.';if(n.room==="zwaai")return '<b>@'+esc(u.username||"iemand")+'</b> zwaaide terug! Jullie kunnen elkaar nu een bericht sturen.';if(n.room==="blind")return n.kind==="blind_match"?'<b>Blind gesprek:</b> we hebben iemand voor je gevonden':(n.kind==="blind_uitnodiging"?'<b>Iemand wil een blind gesprek met je</b>':'<b>Blind gesprek:</b> er was nu niemand beschikbaar. Probeer het later opnieuw.');var a='<b>@'+esc(u.username||"iemand")+'</b>';
 if(n.room==="dm")return a+' stuurde je een privébericht';
 if(n.kind==="request")return a+' wil je volgen';
 if(n.kind==="accept")return a+' heeft je volgverzoek geaccepteerd';
@@ -859,15 +977,15 @@ return '<button class="nr" data-i="'+i+'"><span class="mini'+(n.room==="blind"?'
 box.querySelectorAll("[data-ok]").forEach(function(x){x.onclick=async function(e){e.stopPropagation();var n=L[+x.dataset.i],ok=x.dataset.ok==="1",wrap=x.parentNode;wrap.style.opacity=".5";
 var r=await sb.rpc("volgverzoek",{p_van:n.from_user,p_ok:ok});if(r.error){wrap.style.opacity="";say("Dat lukt nu niet.");return}delete pend[n.from_user];wrap.outerHTML='<span class="small" style="display:block;margin-top:6px">'+(ok?"Geaccepteerd: @"+esc((pm[n.from_user]||{}).username||"")+" volgt je nu.":"Geweigerd.")+'</span>'}});
 box.querySelectorAll(".nr[data-i]").forEach(function(b){b.onclick=function(){var n=L[+b.dataset.i],u=pm[n.from_user];
-if(n.room==="blind"){blind(p);return}if(n.kind==="terugblik"){terugblik(p);return}if(n.room==="zwaai"){if(u)dmChat(p,u,function(){inbox(p)});return}
+if(n.room==="groep"){dmList(p);return}if(n.room==="blind"){blind(p);return}if(n.kind==="terugblik"){terugblik(p);return}if(n.room==="zwaai"){if(u)dmChat(p,u,function(){inbox(p)});return}
 if(n.room==="dm"){if(u)dmChat(p,u,function(){inbox(p)});return}
 if(n.room==="follow"){member(n.from_user,p,function(){inbox(p)});return}
 var r=roomsC.filter(function(x){return x.slug===n.room})[0];if(r)room(r,p)}})}
 var DTF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 async function dmList(p){
 leave();setRoom(null);
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Berichten</i></div><div id="dl" class="small c">Laden…</div>';
-$("#bk").onclick=function(){home(p)};
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Berichten</i></div><div id="grl"></div><div id="dl" class="small c">Laden…</div>';
+$("#bk").onclick=function(){home(p)};grList(p);
 var g=await sb.from("dms").select("id,sender,recipient,body,read,created_at").order("created_at",{ascending:false}).limit(300);
 var box=$("#dl");
 if(g.error){box.textContent="Berichten laden lukt niet.";return}
@@ -982,7 +1100,7 @@ meName=p.username;meId=p.id;sb.from("blocks").select("blocked").then(function(q)
 appChan=sb.channel("presence-app",{config:{presence:{key:p.id}}});
 appChan.on("presence",{event:"sync"},function(){presSynced=true;paint()}).subscribe(async function(st){if(st==="SUBSCRIBED"){appSub=true;await appChan.track({room:curRoom,u:meName})}})}
 var dchan=null,curDm=null;
-function leave(){roomJoin=null;bgStop();if(chan){sb.removeChannel(chan);chan=null}if(dchan){sb.removeChannel(dchan);dchan=null}curDm=null}
+function leave(){roomJoin=null;bgStop();curGr=null;if(grChan){sb.removeChannel(grChan);grChan=null}if(chan){sb.removeChannel(chan);chan=null}if(dchan){sb.removeChannel(dchan);dchan=null}curDm=null}
 function master(p){return p.verification==="verified"||p.plan==="diamond"}
 function planOk(r,p){
 if(master(p)||r.access==="free")return true;
