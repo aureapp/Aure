@@ -227,6 +227,17 @@ button.chip{cursor:pointer}.chip.on{border-color:var(--gold);background:rgba(201
 .tier{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:3px 9px 3px 8px;border-radius:99px;font:600 9.5px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.16em;text-transform:uppercase;border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);color:var(--tc);background:color-mix(in srgb,var(--tc) 6%,transparent)}
 .tier i{width:5px;height:5px;border-radius:50%;background:var(--tc)}
 button.tier{cursor:pointer}
+.bgc{position:relative;overflow:hidden;margin-top:10px;border-radius:20px;border:1px solid color-mix(in srgb,#9b8bc4 45%,transparent);background:radial-gradient(120% 120% at 100% 0%,rgba(155,139,196,.22),transparent 60%),var(--card);padding:16px 16px 16px 18px;color:var(--ink);text-align:left;width:100%;font:inherit;cursor:pointer;display:block}
+.bgc .avl{color:#9b8bc4}.bgc .pd{background:#9b8bc4;box-shadow:0 0 8px #9b8bc4}
+.bgt{font:italic 400 22px/1.15 Georgia,"Times New Roman",serif;margin-top:6px}
+.bgb{flex:none;height:40px;padding:0 16px;border:0;border-radius:99px;background:#7d6aa8;color:#fff;font:inherit;font-size:14px;font-weight:600}
+.bgo{width:64px;height:64px;border-radius:50%;margin:10px auto 16px;background:radial-gradient(circle at 35% 30%,#d9cff0,#9b8bc4 55%,#5d4d86);box-shadow:0 0 0 8px rgba(155,139,196,.14),0 0 40px rgba(155,139,196,.45)}
+.bgo.z{animation:bgp 1.6s ease-in-out infinite}@keyframes bgp{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.88);opacity:.7}}
+.bgq{margin:10px 0;padding:12px 14px;border-radius:16px;border:1px dashed color-mix(in srgb,#9b8bc4 60%,transparent);font:italic 15px/1.4 Georgia,serif;text-align:center}
+.bgm{display:flex;flex-direction:column;gap:6px;padding:12px;min-height:200px;max-height:46vh;overflow-y:auto}
+.bgm .bb{align-self:flex-start;max-width:80%;padding:9px 13px;border-radius:17px;background:var(--other);font-size:15px;line-height:1.4;word-wrap:break-word}
+.bgm .bb.me{align-self:flex-end;background:#7d6aa8;color:#fff}
+.bgtm{font:600 13px system-ui,sans-serif;color:#9b8bc4;letter-spacing:.06em}
 </style>
 </head>
 <body>
@@ -455,6 +466,7 @@ privacy:["Privacyverklaring",[
 ["Waarvoor","Om je account te laten werken, om kamers voor jouw leeftijd en lidmaatschap te openen, om de chat te tonen, en om misbruik tegen te gaan."],
 ["Wat anderen zien","Je gebruikersnaam, foto, stad, beroep (met vinkje) en je berichten. Je geboortejaar en e-mailadres zien andere leden nooit."],
 ["Waar het staat","Je gegevens staan bij onze hostingpartner Supabase in een datacenter in de EU (Ierland). De website draait via GitHub Pages."],
+["Blind gesprek","Voor een blind gesprek vragen we eenmalig of je man, vrouw of anders bent. Dat gebruiken we alleen om je te koppelen; andere leden zien het nooit. Je leeftijdsgroep halen we uit je geboortejaar. Berichten van een blind gesprek wissen we na 24 uur, behalve als het gesprek is gemeld."],
 ["Hoe lang","Berichten in De Avond wissen we de volgende ochtend, berichten in de andere chatkamers na 24 uur. Een gemeld bericht bewaren we tot we de melding hebben bekeken. Privéberichten (ook voice memo’s) en al het andere bewaren we zolang je account bestaat. Verwijder je je account, dan wissen we je profiel, foto, berichten, blokkades en aanvragen."],
 ["Jouw rechten","Je mag je gegevens inzien, laten verbeteren of laten wissen. Wissen kun je zelf via Instellingen → Account verwijderen. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens."]
 ,["Contact",LEGAL_MAIL?("Vragen over privacy? Mail naar "+LEGAL_MAIL+"."):"Contactgegevens volgen."]]]};
@@ -551,7 +563,7 @@ function rg(u){return u&&u.plan==='diamond'?' rg-dia':(u&&u.plan==='gold'?' rg-g
 function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n})}
 function banner(p,u,n){
 var slug=n.room,k=n.kind||"mention",r=roomsC.filter(function(x){return x.slug===slug})[0];
-var pk=slug==="follow";if(!r&&slug!=="dm"&&!pk)return;
+var pk=slug==="follow";if(slug==="blind"){bgBanner(p,k);return}if(!r&&slug!=="dm"&&!pk)return;
 var o=document.getElementById("bnr");if(o)o.remove();
 o=document.createElement("div");o.id="bnr";o.className="bn";
 var a='<b>@'+esc(u.username||"iemand")+'</b>',h;
@@ -679,6 +691,100 @@ if(m.kind==="video"){box.innerHTML='<video playsinline autoplay loop controls di
 else box.innerHTML='<img alt="" src="'+attr(u)+'">'})}
 show()}
 
+var BG_Q=["Wat is het beste dat je deze week is overkomen?","Waar word jij op een zondagochtend het liefst wakker?","Welk nummer zet jij op als je je goed wilt voelen?","Wat is je favoriete plek in je eigen stad?","Wat zou je doen met een vrije dag zonder plannen?","Welke reis staat nog op je lijstje?","Wat is het lekkerste dat je ooit hebt gegeten?","Waar kun jij uren over praten?","Wat is een talent dat niemand van je verwacht?","Welke serie heb je het laatst in één ruk gekeken?","Ochtendmens of nachtmens, en waarom?","Wat was je droombaan als kind?","Wat is het spontaanste dat je ooit hebt gedaan?","Welk festival of concert vergeet je nooit?","Wat maakt een avond voor jou echt geslaagd?","Welke kleine dingen maken jou blij?","Waar ben je dit jaar trots op?","Met wie zou je weleens een dag willen ruilen?","Wat staat er altijd in jouw koelkast?","Wat is het beste advies dat je ooit kreeg?"];
+var BG_A=["18-24","25-34","35-44","45+"],bgT=null,bgPoll=null,bgChan=null;
+function bgStop(){clearInterval(bgT);clearInterval(bgPoll);bgT=bgPoll=null;if(bgChan){sb.removeChannel(bgChan);bgChan=null}}
+function mmss(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+async function bgCard(p){var el=document.getElementById("bgcard");if(!el)return;
+var r=await sb.rpc("blind_status");var st=r.data||{};el=document.getElementById("bgcard");if(!el)return;
+var sub=st.chat?"Je gesprek loopt nog. Tik om terug te gaan.":(st.zoekt?"We zoeken iemand voor je…":(st.uitnodiging?"Iemand wil een blind gesprek met je!":"10 minuten anoniem praten. Daarna kies je of je laat zien wie je bent."));
+el.innerHTML='<button class="bgc" id="bgo"><div class="avl"><span class="pd"></span>Blind gesprek · de hele dag</div><div class="avr"><div style="min-width:0"><div class="bgt">Praat met een onbekende</div><div class="small" style="margin-top:4px">'+esc(sub)+'</div></div><span class="bgb" style="display:grid;place-items:center">'+(st.chat||st.zoekt?"Open":(st.uitnodiging?"Bekijk":"Start"))+'</span></div></button>';
+$("#bgo").onclick=function(){blind(p)}}
+function bgBanner(p,k){var o=document.getElementById("bnr");if(o)o.remove();o=document.createElement("div");o.id="bnr";o.className="bn";
+o.innerHTML=(k==="blind_match"?'<b>We hebben iemand voor je gevonden ✦</b><span class="small">Tik om je blinde gesprek te openen</span>':(k==="blind_uitnodiging"?'<b>Iemand wil een blind gesprek met je ✦</b><span class="small">Tik om te bekijken</span>':'<b>Er is nu niemand beschikbaar</b><span class="small">Probeer het later opnieuw</span>'));
+o.onclick=function(){o.remove();blind(p)};document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove()},8000);
+if(k==="blind_match"&&document.getElementById("bgz"))blind(p)}
+async function blind(p,note){
+leave();setRoom(null);
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 6px"><i style="font:italic 400 22px Georgia,serif">Blind gesprek</i></div><div id="bgv"><div class="small c">Laden…</div></div><div id="msg"></div>';
+$("#bk").onclick=function(){home(p)};
+var r=await sb.rpc("blind_status");var v=$("#bgv");if(!v)return;
+if(r.error||!r.data){v.innerHTML='<div class="card c small">Blind gesprek laden lukt nu niet. Probeer het later opnieuw.</div>';return}
+var st=r.data;
+if(st.chat){bgChat(p,st.chat);return}
+if(!st.geslacht){
+v.innerHTML='<div class="card c"><div class="bgo"></div><h3 style="margin:0 0 6px;font:italic 400 20px Georgia,serif">Eerst één vraag</h3><p class="small">Om je te kunnen koppelen vragen we één keer of je man, vrouw of anders bent. Niemand ziet dit, ook niet in een gesprek.</p><button class="btn" data-g="man">Man</button><button class="btn" data-g="vrouw" style="margin-top:8px">Vrouw</button><button class="btn ghost" data-g="anders" style="margin-top:8px">Anders</button></div>';
+v.querySelectorAll("[data-g]").forEach(function(b){b.onclick=async function(){b.disabled=true;var q=await sb.rpc("blind_geslacht",{p_g:b.dataset.g});if(q.error){b.disabled=false;say("Opslaan lukt nu niet.");return}blind(p)}});return}
+if(st.zoekt){bgZoek(p,st);return}
+var left=st.limiet==null?null:Math.max(0,st.limiet-(st.vandaag||0));
+var wie=null,lft=[];
+var h='';
+if(note)h+='<div class="card c small" style="margin-bottom:10px">'+esc(note)+'</div>';
+if(st.uitnodiging)h+='<div class="card c" style="margin-bottom:12px;border-color:#9b8bc4"><b>Iemand wil een blind gesprek met je ✦</b><p class="small" style="margin:6px 0 0">Accepteren is altijd gratis.</p><button class="btn" id="bga" style="background:#7d6aa8">Accepteren</button></div>';
+h+='<div class="card"><div class="bgo"></div><p style="margin:0 0 10px;text-align:center;line-height:1.5">Je praat <b>10 minuten</b> met een onbekend lid. Geen naam, geen foto: alleen jullie gedeelde interesses en een openingsvraag.</p>'
++'<p class="small" style="text-align:center;margin:0 0 4px">Daarna kiezen jullie allebei: <b>Laat zien wie ik ben</b> of <b>Doei</b>. Allebei ja? Dan zien jullie elkaars profiel. Je kunt altijd stoppen of melden. Foto’s en links kunnen niet.</p>';
+if(st.meester){h+='<label>Met wie</label><div class="chips" id="bgw" style="justify-content:flex-start"><button type="button" class="chip on" data-w="">Iedereen</button><button type="button" class="chip" data-w="man">Man</button><button type="button" class="chip" data-w="vrouw">Vrouw</button></div><label>Leeftijd <span class="small">(meerdere mogelijk, niets kiezen = alle leeftijden)</span></label><div class="chips" id="bgl" style="justify-content:flex-start">'+BG_A.map(function(a){return '<button type="button" class="chip" data-l="'+a+'">'+a+'</button>'}).join("")+'</div>'}
+else h+='<p class="small c" style="margin-top:10px">Zelf kiezen met wie en welke leeftijd kan met <b>Diamond</b>.</p>';
+h+='<button class="btn" id="bgs" style="background:#7d6aa8"'+(left===0?' disabled':'')+'>Start blind gesprek</button>';
+if(left!=null)h+='<p class="small c" style="margin-top:8px">'+(left===0?'Je hebt je blinde gesprek'+(st.limiet>1?'ken':'')+' van vandaag gebruikt. Morgen kan het weer, of kies een hoger lidmaatschap.':'Vandaag kun je nog '+left+' keer zelf starten.')+'</p>';
+h+='</div>';
+v.innerHTML=h;
+if(st.meester){v.querySelectorAll("[data-w]").forEach(function(b){b.onclick=function(){v.querySelectorAll("[data-w]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");wie=b.dataset.w?[b.dataset.w]:null}});
+v.querySelectorAll("[data-l]").forEach(function(b){b.onclick=function(){var a=b.dataset.l,k=lft.indexOf(a);if(k>-1){lft.splice(k,1);b.classList.remove("on")}else{lft.push(a);b.classList.add("on")}}})}
+if(st.uitnodiging)$("#bga").onclick=async function(){this.disabled=true;var q=await sb.rpc("blind_accepteer");
+if(q.error){this.disabled=false;say("Dat lukt nu niet.");return}var d=q.data||{};
+if(d.status==="match")bgChat(p,d.chat);else blind(p,"Diegene zoekt niet meer. Start zelf een blind gesprek, misschien vind je zo iemand.")};
+$("#bgs").onclick=async function(){this.disabled=true;var q=await sb.rpc("blind_start",{p_wie:wie,p_leeftijd:lft.length?lft:null});
+if(q.error){this.disabled=false;say("Starten lukt nu niet. Probeer het opnieuw.");return}var d=q.data||{};
+if(d.status==="match"||d.status==="chat")bgChat(p,d.chat);else if(d.status==="limiet")blind(p,"Je hebt vandaag al je blinde gesprekken gebruikt.");else blind(p)}}
+function bgZoek(p,st){var v=$("#bgv"),t0=new Date(st.gestart).getTime();
+v.innerHTML='<div class="card c" id="bgz"><div class="bgo z"></div><h3 style="margin:0 0 6px;font:italic 400 20px Georgia,serif">We zoeken iemand voor je…</h3><p class="small" style="margin:0">Je mag de app gerust sluiten. Zodra we iemand vinden, krijg je een melding.</p><div class="bgtm" id="bgc" style="margin-top:12px"></div><button class="btn ghost" id="bgx">Stoppen met zoeken</button></div>';
+function tick(){var rest=300-(Date.now()-t0)/1000,e=document.getElementById("bgc");if(!e){bgStop();return}
+if(rest<=0){bgStop();v.innerHTML='<div class="card c"><div class="bgo"></div><h3 style="margin:0 0 6px;font:italic 400 20px Georgia,serif">Er is nu niemand beschikbaar</h3><p class="small">Probeer het straks opnieuw. Tijdens De Avond zijn de meeste mensen online.</p><button class="btn" id="bgr" style="background:#7d6aa8">Opnieuw zoeken</button></div>';$("#bgr").onclick=function(){blind(p)};return}
+e.textContent="Nog "+mmss(rest)+" zoeken"}
+tick();bgT=setInterval(tick,1000);
+bgPoll=setInterval(async function(){var q=await sb.rpc("blind_status");if(q.data&&q.data.chat&&document.getElementById("bgz")){bgStop();bgChat(p,q.data.chat)}},4000);
+$("#bgx").onclick=async function(){bgStop();await sb.rpc("blind_stop");blind(p)}}
+async function bgChat(p,cid){
+leave();setRoom(null);
+app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug" style="font-size:20px;padding:6px 12px 6px 0">←</button><div class="t"><i>Onbekende ✦</i><span class="bgtm" id="bgc" style="display:block"></span></div><button class="back" id="bgmn" aria-label="Stoppen of melden" style="font-size:20px;padding:6px 0 6px 12px">⋯</button></div><div id="bgi"></div><div class="card" style="padding:0"><div class="bgm" id="bgm"></div></div><div id="bgk"></div><div class="pill" id="bgp"><input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div><div id="msg"></div>';
+$("#bk").onclick=function(){home(p)};
+var box=$("#bgm"),seen={},info=null,ikA=true,off=0;
+function add(m){if(!m||seen[m.id])return;seen[m.id]=1;var d=document.createElement("div");d.className="bb"+(m.van_a===ikA?" me":"");d.textContent=m.body;var f=box.querySelector(".small.c");if(f)f.remove();box.appendChild(d);box.scrollTop=box.scrollHeight}
+async function load(){var q=await sb.rpc("blind_chat",{p_chat:cid});if(!q.data){var e=$("#bgi");if(e)e.innerHTML='<div class="card c small">Dit gesprek bestaat niet meer.</div>';return null}
+info=q.data;ikA=info.ik_a;off=new Date(info.nu).getTime()-Date.now();return info}
+if(!await load())return;
+$("#bgi").innerHTML=(info.gedeeld&&info.gedeeld.length?'<div class="chips" style="margin:0 0 6px">'+info.gedeeld.map(function(x){return '<span class="chip on">'+esc(x)+'</span>'}).join("")+'</div><div class="small c">Jullie delen deze interesses</div>':'')+'<div class="bgq">“'+esc(BG_Q[info.vraag%BG_Q.length])+'”</div>';
+var g=await sb.from("blind_berichten").select("id,van_a,body,created_at").eq("chat_id",cid).order("id").limit(300);
+(g.data||[]).forEach(add);if(!box.children.length)box.innerHTML='<div class="small c" style="margin:auto">Zeg hallo! De ander ziet je naam niet.</div>';
+bgChan=sb.channel("blind-"+cid).on("postgres_changes",{event:"INSERT",schema:"public",table:"blind_berichten",filter:"chat_id=eq."+cid},function(e){add(e.new)}).subscribe();
+function render(){var k=$("#bgk");if(!k)return;var now=Date.now()+off,rest=(new Date(info.eindigt).getTime()-now)/1000,open=info.status==="onthuld"||(info.status==="actief"&&rest>0);
+$("#bgc").textContent=info.status==="actief"?(rest>0?mmss(rest):"Tijd is om"):(info.status==="onthuld"?"Onthuld":"Afgelopen");
+$("#bgp").style.display=open?"":"none";
+if(info.status==="onthuld"&&info.ander){if(k.dataset.s==="o")return;k.dataset.s="o";var u=info.ander;k.innerHTML='<div class="card c" style="margin-top:10px;border-color:#9b8bc4"><div class="small">Jullie kozen allebei voor elkaar ✦</div><div class="avatar'+rg(u)+'" style="width:64px;height:64px;font-size:24px">'+avh(u)+'</div><b>@'+esc(u.username)+'</b>'+(u.verification==="verified"?'<span class="ck">✓</span>':'')+'<div>'+tierHtml(u)+'</div><button class="btn" id="bgpr">Bekijk profiel</button><div class="small" style="margin-top:8px">Jullie kunnen hier verder praten.</div></div>';$("#bgpr").onclick=function(){member(u.id,p,function(){bgChat(p,cid)})};return}
+if(info.status==="gestopt"){if(k.dataset.s==="g")return;k.dataset.s="g";k.innerHTML='<div class="card c" style="margin-top:10px"><b>Het gesprek is afgelopen</b><div class="small" style="margin-top:4px">Jullie blijven anoniem.</div><button class="btn" id="bgn" style="background:#7d6aa8">Nieuw blind gesprek</button></div>';$("#bgn").onclick=function(){blind(p)};return}
+if(rest<=0){var key=info.mijn_keuze==null?"k":"w";if(k.dataset.s===key)return;k.dataset.s=key;
+k.innerHTML=key==="k"?'<div class="card c" style="margin-top:10px"><b>De 10 minuten zijn om</b><div class="small" style="margin:4px 0 2px">Wil je laten zien wie je bent? Alleen als jullie allebei ja zeggen, zien jullie elkaars profiel.</div><button class="btn" id="bgy" style="background:#7d6aa8">Laat zien wie ik ben</button><button class="btn ghost" id="bgd">Doei</button></div>':'<div class="card c small" style="margin-top:10px">Je keuze is doorgegeven. Wachten op de ander…</div>';
+if(key==="k"){$("#bgy").onclick=function(){kies(true)};$("#bgd").onclick=function(){kies(false)}}}else{k.dataset.s="";k.innerHTML=""}}
+async function kies(ja){var q=await sb.rpc("blind_keuze",{p_chat:cid,p_ja:ja});if(q.data){info=q.data;render()}}
+render();bgT=setInterval(render,1000);
+bgPoll=setInterval(async function(){if(!document.getElementById("bgm")){bgStop();return}if(info.status==="actief"||info.status==="onthuld"){await load();render()}},4000);
+async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;var q=await sb.rpc("blind_stuur",{p_chat:cid,p_tekst:t});$("#sd").disabled=false;
+if(q.error){say("Versturen lukt niet.");return}var d=q.data||{};
+if(!d.ok){say(d.reden==="link"?"Links kunnen niet in een blind gesprek.":"Dit gesprek is gesloten.");return}
+say("");$("#tx").value="";add({id:d.id,van_a:ikA,body:t});$("#tx").focus()}
+$("#sd").onclick=send;$("#tx").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();send()}};
+$("#bgmn").onclick=function(){var o=document.createElement("div");o.className="ov";function close(){o.remove()}
+function main(){o.innerHTML='<div class="sheet"><b>Onbekende ✦</b><button class="btn ghost" id="a1">Gesprek stoppen</button><button class="btn ghost" id="a2">Melden</button><button class="back" id="a3" style="width:100%;margin-top:6px">Annuleren</button></div>';
+o.querySelector("#a1").onclick=async function(){await sb.rpc("blind_keuze",{p_chat:cid,p_ja:false});close();await load();render()};
+o.querySelector("#a2").onclick=reasons;o.querySelector("#a3").onclick=close}
+function reasons(){var R=[["intimidatie","Intimidatie of pesten"],["seksueel","Seksuele of ongewenste inhoud"],["minderjarig","Lijkt minderjarig"],["spam","Spam of reclame"],["anders","Anders"]];
+o.innerHTML='<div class="sheet"><b>Waarom meld je dit gesprek?</b>'+R.map(function(r){return '<button class="btn ghost" data-r="'+r[0]+'">'+r[1]+'</button>'}).join("")+'<button class="back" id="a3" style="width:100%;margin-top:6px">Terug</button></div>';
+o.querySelector("#a3").onclick=main;
+o.querySelectorAll("[data-r]").forEach(function(b){b.onclick=async function(){var q=await sb.rpc("blind_meld",{p_chat:cid,p_reden:b.dataset.r});
+o.innerHTML='<div class="sheet c"><b>'+(q.error?"Melden lukt niet. Probeer het later opnieuw.":"Bedankt. Het gesprek is gestopt en wij kijken ernaar.")+'</b></div>';setTimeout(async function(){close();await load();render()},1800)}})}
+main();document.body.appendChild(o)}}
+
 async function inbox(p){
 leave();setRoom(null);
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Meldingen</i></div><div id="msg"></div><div id="nl" class="small c">Laden…</div>';
@@ -694,7 +800,7 @@ var pend={};if(L.some(function(n){return n.kind==="request"})){var fq=await sb.f
 var pf=await sb.from("profiles").select("id,username,verification,avatar_url,plan").in("id",ids),pm={};(pf.data||[]).forEach(function(u){pm[u.id]=u});
 if(!roomsC.length){var rr=await sb.from("rooms").select("*").order("sort");roomsC=(rr.data||[]).filter(function(r){return !r.hidden})}
 function rn(sl){var r=roomsC.filter(function(x){return x.slug===sl})[0];return r?r.name:"een kamer"}
-function txt(n,u){var a='<b>@'+esc(u.username||"iemand")+'</b>';
+function txt(n,u){if(n.room==="blind")return n.kind==="blind_match"?'<b>Blind gesprek:</b> we hebben iemand voor je gevonden':(n.kind==="blind_uitnodiging"?'<b>Iemand wil een blind gesprek met je</b>':'<b>Blind gesprek:</b> er was nu niemand beschikbaar. Probeer het later opnieuw.');var a='<b>@'+esc(u.username||"iemand")+'</b>';
 if(n.room==="dm")return a+' stuurde je een privébericht';
 if(n.kind==="request")return a+' wil je volgen';
 if(n.kind==="accept")return a+' heeft je volgverzoek geaccepteerd';
@@ -702,11 +808,12 @@ if(n.room==="follow")return a+' volgt je nu';
 if(n.kind==="reply")return a+' reageerde op je in <b>'+esc(rn(n.room))+'</b>';
 return a+' noemde je in <b>'+esc(rn(n.room))+'</b>'}
 box.className="";
-box.innerHTML='<div class="card" style="padding:2px 14px">'+L.map(function(n,i){var u=pm[n.from_user]||{username:"iemand"};
-return '<button class="nr" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span class="tx2">'+txt(n,u)+'<span class="small">'+esc(tijd(n.created_at))+'</span>'+(n.kind==="request"&&pend[n.from_user]?'<span class="rq"><span class="btn" data-ok="1" data-i="'+i+'">Accepteren</span><span class="btn ghost" data-ok="0" data-i="'+i+'">Weigeren</span></span>':'')+'</span>'+(n.seen?'':'<span class="nd"></span>')+'</button>'}).join("")+'</div>';
+box.innerHTML='<div class="card" style="padding:2px 14px">'+L.map(function(n,i){var u=pm[n.from_user]||{username:"iemand"};if(n.room==="blind")u={username:"?"};
+return '<button class="nr" data-i="'+i+'"><span class="mini'+(n.room==="blind"?'" style="background:radial-gradient(circle at 35% 30%,#d9cff0,#9b8bc4 55%,#5d4d86)':rg(u))+'">'+(n.room==="blind"?'✦':avh(u))+'</span><span class="tx2">'+txt(n,u)+'<span class="small">'+esc(tijd(n.created_at))+'</span>'+(n.kind==="request"&&pend[n.from_user]?'<span class="rq"><span class="btn" data-ok="1" data-i="'+i+'">Accepteren</span><span class="btn ghost" data-ok="0" data-i="'+i+'">Weigeren</span></span>':'')+'</span>'+(n.seen?'':'<span class="nd"></span>')+'</button>'}).join("")+'</div>';
 box.querySelectorAll("[data-ok]").forEach(function(x){x.onclick=async function(e){e.stopPropagation();var n=L[+x.dataset.i],ok=x.dataset.ok==="1",wrap=x.parentNode;wrap.style.opacity=".5";
 var r=await sb.rpc("volgverzoek",{p_van:n.from_user,p_ok:ok});if(r.error){wrap.style.opacity="";say("Dat lukt nu niet.");return}delete pend[n.from_user];wrap.outerHTML='<span class="small" style="display:block;margin-top:6px">'+(ok?"Geaccepteerd: @"+esc((pm[n.from_user]||{}).username||"")+" volgt je nu.":"Geweigerd.")+'</span>'}});
 box.querySelectorAll(".nr[data-i]").forEach(function(b){b.onclick=function(){var n=L[+b.dataset.i],u=pm[n.from_user];
+if(n.room==="blind"){blind(p);return}
 if(n.room==="dm"){if(u)dmChat(p,u,function(){inbox(p)});return}
 if(n.room==="follow"){member(n.from_user,p,function(){inbox(p)});return}
 var r=roomsC.filter(function(x){return x.slug===n.room})[0];if(r)room(r,p)}})}
@@ -829,7 +936,7 @@ meName=p.username;meId=p.id;sb.from("blocks").select("blocked").then(function(q)
 appChan=sb.channel("presence-app",{config:{presence:{key:p.id}}});
 appChan.on("presence",{event:"sync"},function(){presSynced=true;paint()}).subscribe(async function(st){if(st==="SUBSCRIBED"){appSub=true;await appChan.track({room:curRoom,u:meName})}})}
 var dchan=null,curDm=null;
-function leave(){roomJoin=null;if(chan){sb.removeChannel(chan);chan=null}if(dchan){sb.removeChannel(dchan);dchan=null}curDm=null}
+function leave(){roomJoin=null;bgStop();if(chan){sb.removeChannel(chan);chan=null}if(dchan){sb.removeChannel(dchan);dchan=null}curDm=null}
 function master(p){return p.verification==="verified"||p.plan==="diamond"}
 function planOk(r,p){
 if(master(p)||r.access==="free")return true;
@@ -914,7 +1021,7 @@ function xcard(r,i){var ok=can(r,p);
 return '<button class="xr'+(ok?' ok':'')+'" data-i="'+i+'" style="--t:'+(TONE[r.slug]||"#c9a96e")+'"><b>'+esc(r.name)+'<i class="nbd" id="b-'+r.slug+'" hidden></i></b><span class="small">'+(ok?'':LOCKI)+esc(ok?(r.opens?hh(r.opens)+" – "+hh(r.closes):"Open voor jou"):shortNeed(r,p))+'</span><span class="cnt" id="c-'+r.slug+'"></span></button>'}
 var EXC=["latenight","gold","goldclub","vip"],av=null,reg=[],ex=[],h="";
 g.data.forEach(function(r,i){if(r.slug==="avond")av=i;else if(EXC.indexOf(r.slug)>-1)ex.push(i);else reg.push(i)});
-if(av!==null)h+='<div id="avc"></div>';
+if(av!==null)h+='<div id="avc"></div>';h+='<div id="bgcard"></div>';
 if(reg.length)h+='<div class="sec">Kamers</div>'+reg.map(function(i){return card(g.data[i],i)}).join("");
 ex.sort(function(x,y){return EXC.indexOf(g.data[x].slug)-EXC.indexOf(g.data[y].slug)});
 if(ex.length)h+='<div class="sec" style="display:flex;justify-content:space-between"><span>Exclusief</span><span style="letter-spacing:.04em;text-transform:none">Swipe →</span></div><div class="xrow">'+ex.map(function(i){return xcard(g.data[i],i)}).join("")+'</div>';
@@ -925,7 +1032,7 @@ var today=(!r.days||!r.days.length||r.days.indexOf(n.d)>-1)&&r.opens&&n.m<mins(r
 var lab=op?"Nu live":(today?"Vanavond":(r.days&&r.days.length===1?DAYN[r.days[0]]:"Binnenkort"))+" · live";
 el.innerHTML='<div class="avf'+(op?' on':'')+'"><div class="avl"><span class="pd"></span>'+esc(lab)+'</div><div class="avr"><div style="min-width:0"><div class="avt">'+esc(r.name)+'</div>'+(r.topic?'<div class="avq">“'+esc(r.topic)+'”</div>':'')+'<div class="small">'+(r.opens?hh(r.opens)+' – '+hh(r.closes)+' · ':'')+(op?'nu bezig <span class="cnt" id="c-avond" style="display:inline;margin:0;padding:0"></span>':(u!=null?'begint over <b style="color:var(--ink)">'+fmtUntil(u)+'</b>':''))+'</div></div>'+(op?'<button class="avb" id="avg">Ga naar binnen</button>':'')+'</div></div>';
 if(op)$("#avg").onclick=function(){room(r,p)};paint();paintBadges()}
-if(av!==null){avRender();clearInterval(avT);avT=setInterval(function(){if(!document.getElementById("avc")){clearInterval(avT);return}avRender()},30000)}
+bgCard(p);if(av!==null){avRender();clearInterval(avT);avT=setInterval(function(){if(!document.getElementById("avc")){clearInterval(avT);return}avRender()},30000)}
 paint();paintBadges()}
 
 async function room(r,p){
