@@ -298,6 +298,7 @@ body.lock .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 70px)}
 .svemo button:active{transform:scale(1.3)}.svemo button.on{background:rgba(255,255,255,.16)}
 .svlock{flex:1;min-width:0;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.22);border-radius:99px;color:rgba(255,255,255,.55);font:inherit;font-size:14px;padding:10px 14px;cursor:pointer}
 .svlock span{color:#8fb8d0}
+.t1 button{position:relative}.tdot{position:absolute;top:11px;right:-6px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px rgba(201,169,110,.8)}
 </style>
 </head>
 <body>
@@ -1106,7 +1107,8 @@ else{u=pm[it.o]||{username:"?"};t=th[it.o];nm='@'+esc(u.username)+(u.verificatio
 return '<button class="fr'+(un?' un':'')+'" data-i="'+i+'">'+av+'<span class="ftx"><span class="fnm">'+nm+'</span><span class="fpv">'+prev+'</span></span><span class="fmeta"><span class="ftm">'+when(tm)+'</span>'+(un?'<i class="fdot"></i>':'')+'</span></button>'}
 var vis=items.map(function(it,i){if(f==="prive"&&it.g||f==="groep"&&!it.g)return "";return fr(it,i)}).join("")||'<div class="small c" style="padding:18px 0">Nog niets hier.</div>';
 var tabs=[["alles","Alles"],["prive","Privé"],["groep","Groepen"]];
-h='<div class="t1">'+tabs.map(function(x){return '<button data-f="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+'</button>'}).join("")+'</div><div class="flist">'+vis+'</div>';
+var unP=ord.some(function(o){return th[o].n>0}),unG=G.some(function(x){return x.ongelezen>0});
+h='<div class="t1">'+tabs.map(function(x){var d=(x[0]==="prive"&&unP)||(x[0]==="groep"&&unG);return '<button data-f="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+(d?'<i class="tdot"></i>':'')+'</button>'}).join("")+'</div><div class="flist">'+vis+'</div>';
 box.innerHTML=h;
 box.querySelectorAll(".t1 [data-f]").forEach(function(b){b.onclick=function(){window.BVF=b.dataset.f;dmList(p)}});
 box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var it=items[+b.dataset.i];if(it.g){grChat(p,it.g.id,function(){dmList(p)});return}dmChat(p,pm[it.o]||{id:it.o,username:"?"},function(){dmList(p)})}})}
