@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Auré</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -275,7 +275,7 @@ button.tier{cursor:pointer}
 .glassl{border-color:rgba(201,169,110,.3)}
 .svu{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;font:inherit;padding:0;cursor:pointer}
 .svrep{display:flex;align-items:center;gap:8px;flex:1}
-.svrep input{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:99px;color:#fff;font:inherit;font-size:14px;padding:10px 14px;outline:0}
+.svrep input{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:99px;color:#fff;font:inherit;font-size:16px;padding:10px 14px;outline:0}
 .svrep input::placeholder{color:rgba(255,255,255,.6)}
 .svlk{flex:none;width:42px;height:42px;border:0;background:none;color:#fff;font-size:24px;cursor:pointer;line-height:1}.svlk.on{color:#e0566a}
 .svmr{flex:none;background:none;border:0;color:rgba(255,255,255,.7);font-size:20px;width:36px;height:42px;cursor:pointer}
@@ -299,6 +299,8 @@ body.lock .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 70px)}
 .svlock{flex:1;min-width:0;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.22);border-radius:99px;color:rgba(255,255,255,.55);font:inherit;font-size:14px;padding:10px 14px;cursor:pointer}
 .svlock span{color:#8fb8d0}
 .t1 button{position:relative}.tdot{position:absolute;top:11px;right:-6px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px rgba(201,169,110,.8)}
+input,textarea,select{font-size:16px}
+.sv{height:100%;width:100%;max-width:100vw}.svm img,.svm video{max-width:100%;max-height:100%;object-fit:contain}
 </style>
 </head>
 <body>
@@ -745,7 +747,7 @@ if(q.error&&q.error.code!=="23505"){liked=!liked;lkB.textContent=liked?"♥":"�
 o.querySelectorAll(".svemo [data-e]").forEach(function(eb){eb.onclick=async function(ev){ev.stopPropagation();var q=await sb.rpc("story_emoji",{p_story:String(x.id),p_emoji:eb.dataset.e});
 if(q.error||!q.data||!q.data.ok){toast("Reageren lukt nu niet.");return}o.querySelectorAll(".svemo button").forEach(function(z){z.classList.remove("on")});eb.classList.add("on");toast("Je reageerde "+eb.dataset.e)}});
 var lockB=o.querySelector("#svlock");if(lockB)lockB.onclick=function(ev){ev.stopPropagation();toast("Een bericht sturen kan met Diamond of een vinkje. Reageer gerust met een emoji!",3500)};
-var inp=o.querySelector("#svin")||document.createElement("input");inp.onfocus=function(){pauseS()};inp.onblur=function(){setTimeout(resumeS,150)};
+var inp=o.querySelector("#svin")||document.createElement("input");inp.onfocus=function(){pauseS()};inp.onblur=function(){setTimeout(function(){try{window.scrollTo(0,0);document.documentElement.scrollLeft=0}catch(e){}resumeS()},150)};
 inp.onkeydown=async function(e){if(e.key!=="Enter")return;e.preventDefault();var t=inp.value.trim();if(!t)return;inp.disabled=true;
 var q=await sb.rpc("story_reageer",{p_story:String(x.id),p_tekst:t});inp.disabled=false;
 if(q.error||!q.data||!q.data.ok){toast(q.data&&q.data.reden==="geblokkeerd"?"Reageren kan niet.":"Reageren lukt nu niet.");return}
