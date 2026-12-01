@@ -245,6 +245,34 @@ button.tier{cursor:pointer}
 .grav{background:linear-gradient(135deg,#8fb8d0,#6f86b8 55%,#4d5d8a)!important;color:#fff;font:14px Georgia,serif}
 .grk{display:flex;align-items:center;gap:10px;width:100%;padding:9px 6px;border-radius:12px;color:var(--ink);font-weight:400}
 .grk.on{background:rgba(201,169,110,.14)}.grk.on .grc:after{content:"✓";color:var(--vg);font-weight:700}
+.dr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0}.dr+.dr{border-top:1px solid var(--line)}
+.drs{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.gpl{margin-left:6px;font:600 9px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid #8fb8d0;color:#8fb8d0;vertical-align:2px}
+.seg{display:flex;gap:4px;padding:4px;margin:0 0 10px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;padding:8px;border-radius:99px;cursor:pointer}.seg button.on{background:var(--acc);color:#fff;font-weight:600}
+.gbub{display:flex;gap:14px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.gbub::-webkit-scrollbar{display:none}
+.gb{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:68px;padding:0}.gb .mini{width:54px;height:54px;margin:0;position:relative;overflow:visible}.gb .nbd{position:absolute;top:-2px;right:-4px;margin:0}
+.gbn{font-size:11px;color:var(--ink);max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.gsep{height:1px;background:var(--line);margin:2px 0 2px}
+.fr{display:flex;align-items:center;gap:11px;width:100%;padding:11px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.fr+.fr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.fav{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;color:#fff;font:14px Georgia,serif;background:linear-gradient(135deg,#e9d3a6,#c9a96e 55%,#9c7545)}
+.fav img{width:100%;height:100%;object-fit:cover}.fav svg{width:15px;height:15px}
+.ftx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fnm{font-size:14px;font-weight:500;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fsub{color:var(--mut);font-weight:400;font-size:12px}
+.fpv{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr.un .fnm{font-weight:650}.fr.un .fpv{color:var(--ink)}
+.fmeta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.ftm{font-size:11px;color:var(--mut)}
+.fr.un .ftm{color:var(--vg)}.fdot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px rgba(201,169,110,.7)}
+.t1{display:flex;justify-content:center;gap:26px;margin:2px 0 6px;border-bottom:1px solid var(--line)}
+.t1 button{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;letter-spacing:.06em;padding:8px 2px 10px;cursor:pointer;border-bottom:1.5px solid transparent;margin-bottom:-1px}
+.t1 button.on{color:var(--ink);border-bottom-color:var(--gold)}
+.t2{display:inline-flex;gap:2px;padding:3px;margin:0 auto 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);position:relative;left:50%;transform:translateX(-50%)}
+.t2 button{border:0;background:none;color:var(--mut);font:600 10.5px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:6px 14px;border-radius:99px;cursor:pointer}
+.t2 button.on{background:rgba(201,169,110,.16);color:var(--vg)}
+.t3{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 12px}.t3 span{color:var(--line)}
+.t3 button{border:0;background:none;color:var(--mut);font:italic 15px Georgia,serif;padding:4px 2px;cursor:pointer}.t3 button.on{color:var(--vg)}
+.glassl{border-color:rgba(201,169,110,.3)}
 </style>
 </head>
 <body>
@@ -997,10 +1025,23 @@ var pm={};if(ord.length){var pf=await sb.from("profiles").select("id,username,ve
 var items=G.map(function(x){return {g:x,t:new Date(x.tijd).getTime()}}).concat(ord.map(function(o){return {o:o,t:new Date(th[o].last.created_at).getTime()}}));
 items.sort(function(a,b){return b.t-a.t});
 box.className="";
-box.innerHTML='<div class="card" style="padding:4px 14px">'+items.map(function(it,i){
-if(it.g){var x=it.g;return '<button class="back" data-i="'+i+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0"><span class="mini grav">'+esc((x.naam||"?")[0].toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+esc(x.naam)+'</b><span class="small" style="font-weight:400"> · '+x.leden+' leden</span><span class="small" style="display:block;font-weight:'+(x.ongelezen?'600':'400')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(x.laatste?esc((x.van?'@'+x.van+': ':'')+x.laatste):'Nog geen berichten')+'</span></span>'+(x.ongelezen?'<i class="nbd">'+x.ongelezen+'</i>':'')+'</button>'}
-var o=it.o,u=pm[o]||{username:"?"},t=th[o],v=u.verification==="verified";
-return '<button class="back" data-i="'+i+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="flex:1;min-width:0"><b>@'+esc(u.username)+'</b>'+(v?'<span class="ck">✓</span>':'')+'<span class="small" style="display:block;font-weight:'+(t.n?'600':'400')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(t.last.sender===p.id?'Jij: ':'')+esc(t.last.body)+'</span></span>'+(t.n?'<i class="nbd">'+t.n+'</i>':'')+'</button>'}).join("")+'</div>';
+var GI='<svg viewBox="0 0 24 24" width="16" height="16" style="stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round"><circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.4"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M14.5 15c2.6-.4 4.8.9 5.5 3.6"/></svg>';
+function gRow(x,i,pill){return '<button class="back dr" data-i="'+i+'"><span class="mini grav">'+GI+'</span><span style="flex:1;min-width:0"><b>'+esc(x.naam)+'</b>'+(pill?'<span class="gpl">Groep</span>':'')+'<span class="small" style="display:block;font-weight:'+(x.ongelezen?'600':'400')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(x.laatste?esc((x.van?'@'+x.van+': ':'')+x.laatste):'Nog geen berichten')+'</span></span><span class="drs"><span class="small">'+x.leden+' leden</span>'+(x.ongelezen?'<i class="nbd">'+x.ongelezen+'</i>':'')+'</span></button>'}
+function dRow(o,i){var u=pm[o]||{username:"?"},t=th[o],v=u.verification==="verified";
+return '<button class="back dr" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="flex:1;min-width:0"><b>@'+esc(u.username)+'</b>'+(v?'<span class="ck">✓</span>':'')+'<span class="small" style="display:block;font-weight:'+(t.n?'600':'400')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(t.last.sender===p.id?'Jij: ':'')+esc(t.last.body)+'</span></span>'+(t.n?'<i class="nbd">'+t.n+'</i>':'')+'</button>'}
+function row(it,i,pill){return it.g?gRow(it.g,i,pill):dRow(it.o,i)}
+var h='',f=window.BVF||"alles";
+var TFm=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",hour:"2-digit",minute:"2-digit"});
+function when(t){var d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?TFm.format(d):d.toLocaleDateString("nl-NL",{day:"numeric",month:"short"})}
+function fr(it,i){var x,u,t,nm,prev,av,un,tm;
+if(it.g){x=it.g;nm=esc(x.naam);av='<span class="fav grav">'+GI+'</span>';prev=x.laatste?esc((x.van?'@'+x.van+': ':'')+x.laatste):'Nog geen berichten';un=x.ongelezen;tm=x.tijd;nm+='<span class="fsub"> · '+x.leden+'</span>'}
+else{u=pm[it.o]||{username:"?"};t=th[it.o];nm='@'+esc(u.username)+(u.verification==="verified"?'<span class="ck" style="width:13px;height:13px;font-size:8px">✓</span>':'');av='<span class="fav'+rg(u)+'">'+avh(u)+'</span>';prev=(t.last.sender===p.id?'Jij: ':'')+esc(t.last.body);un=t.n;tm=t.last.created_at}
+return '<button class="fr'+(un?' un':'')+'" data-i="'+i+'">'+av+'<span class="ftx"><span class="fnm">'+nm+'</span><span class="fpv">'+prev+'</span></span><span class="fmeta"><span class="ftm">'+when(tm)+'</span>'+(un?'<i class="fdot"></i>':'')+'</span></button>'}
+var vis=items.map(function(it,i){if(f==="prive"&&it.g||f==="groep"&&!it.g)return "";return fr(it,i)}).join("")||'<div class="small c" style="padding:18px 0">Nog niets hier.</div>';
+var tabs=[["alles","Alles"],["prive","Privé"],["groep","Groepen"]];
+h='<div class="t1">'+tabs.map(function(x){return '<button data-f="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+'</button>'}).join("")+'</div><div class="flist">'+vis+'</div>';
+box.innerHTML=h;
+box.querySelectorAll(".t1 [data-f]").forEach(function(b){b.onclick=function(){window.BVF=b.dataset.f;dmList(p)}});
 box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var it=items[+b.dataset.i];if(it.g){grChat(p,it.g.id,function(){dmList(p)});return}dmChat(p,pm[it.o]||{id:it.o,username:"?"},function(){dmList(p)})}})}
 async function dmChat(p,u,back){
 leave();setRoom(null);curDm=u.id;
