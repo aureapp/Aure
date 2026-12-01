@@ -274,22 +274,28 @@ var box=$("#mb");
 if(!pr.data){box.innerHTML='<div class="small">Dit profiel is niet beschikbaar.</div>';return}
 var u=pr.data,v=u.verification==="verified",mine=id===p.id;
 var cn=await sb.rpc("follow_counts",{uid:id}),c=cn.data||{followers:0,following:0};
-var isF=false;
-if(!mine){var fr=await sb.from("follows").select("followed").eq("followed",id).limit(1);isF=!!(fr.data&&fr.data.length)}
+var st=null;
+async function readSt(){var fr=await sb.from("follows").select("status").eq("follower",p.id).eq("followed",id).limit(1);st=fr.data&&fr.data.length?fr.data[0].status:null}
+function lab(){return st==="accepted"?"Volgend":(st==="pending"?"Aangevraagd":"Volgen")}
+function hint(){return u.is_private!==false&&st!=="accepted"?(st==="pending"?"Je verzoek is verstuurd. @"+u.username+" beslist of je mag volgen.":"Dit account is priv\u00e9. Je stuurt eerst een volgverzoek."):""}
+if(!mine)await readSt();
 var sub=[v?u.occupation:"",u.city].filter(Boolean).join(" · ");
 box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+(u.is_private!==false?'<div class="small" style="margin-top:4px">'+LOCKI+'Privé account</div>':'')+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c)+'</div>'
-+(mine?'':'<button class="btn'+(isF?' ghost':'')+'" id="fo">'+(isF?'Volgend':'Volgen')+'</button><button class="btn ghost" id="mdm" style="margin-top:8px">Bericht</button><div class="small" id="mdh" style="margin-top:8px" hidden>Alleen Diamond en verified leden kunnen een gesprek beginnen. Antwoorden kan iedereen.</div><div id="msg"></div>');
++(mine?'':'<button class="btn'+(st?' ghost':'')+'" id="fo">'+lab()+'</button><div class="small" id="fh" style="margin-top:6px">'+esc(hint())+'</div><button class="btn ghost" id="mdm" style="margin-top:8px">Bericht</button><div class="small" id="mdh" style="margin-top:8px" hidden>Alleen Diamond en verified leden kunnen een gesprek beginnen. Antwoorden kan iedereen.</div><div id="msg"></div>');
 fillGast(id,mine);
 if(!mine){$("#mdm").onclick=async function(){
 if(master(p)){dmChat(p,u,function(){member(id,p,back)});return}
 var rc=await sb.from("dms").select("id").eq("sender",id).limit(1);
 if(rc.data&&rc.data.length){dmChat(p,u,function(){member(id,p,back)})}else{$("#mdh").hidden=false}}}
 if(!mine){$("#fo").onclick=async function(){
-this.disabled=true;
-var e=isF?await sb.from("follows").delete().eq("followed",id):await sb.from("follows").insert({followed:id});
-if(e.error&&e.error.code!=="23505"){this.disabled=false;say("Dat lukt niet. Probeer het opnieuw.");return}
-isF=!isF;c.followers=Math.max(0,(c.followers||0)+(isF?1:-1));
-this.disabled=false;this.className="btn"+(isF?" ghost":"");this.textContent=isF?"Volgend":"Volgen";$("#fc").innerHTML=cntLine(c)}}}
+var bt=this;
+if(st==="accepted"&&u.is_private!==false&&!confirm("@"+u.username+" ontvolgen? Je moet dan opnieuw een verzoek sturen."))return;
+bt.disabled=true;
+var e=st?await sb.from("follows").delete().eq("follower",p.id).eq("followed",id):await sb.from("follows").insert({followed:id});
+if(e.error&&e.error.code!=="23505"){bt.disabled=false;say("Dat lukt niet. Probeer het opnieuw.");return}
+await readSt();
+bt.disabled=false;bt.className="btn"+(st?" ghost":"");bt.textContent=lab();$("#fh").textContent=hint();
+var nc=await sb.rpc("follow_counts",{uid:id});if(nc.data){c=nc.data;$("#fc").innerHTML=cntLine(c)}}}}
 
 var PRICE={gold:"",diamond:""};
 var PINFO=[
@@ -316,10 +322,25 @@ function profile(p,note){
 var v=p.verification==="verified",sub=[v?p.occupation:"",p.city].filter(Boolean).join(" · ");
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatrooms</button></div><div class="card c"><div class="avatar'+rg(p)+'">'+avh(p)+'</div><h2 style="margin:6px 0 2px">@'+esc(p.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+bioHtml(p,null)+'<div id="vgx"></div>'+((!p.bio&&!(p.interests||[]).length)?'<div class="small" style="margin-top:8px">Vertel iets over jezelf: voeg een bio en interesses toe via Instellingen.</div>':'')+'<div style="margin-top:8px;font-size:14px" id="fcc"></div><div class="small" style="margin-top:6px">Lidmaatschap: '+esc(v?"verified":p.plan)+' · '+(p.is_private!==false?LOCKI+'Privé account':'Openbaar account')+'</div></div>'
 +(note?'<div class="msg ok c">'+esc(note)+'</div>':'')
-+'<button class="btn ghost" id="lm">Lidmaatschap</button><button class="btn ghost" id="st">Instellingen</button>'+(ISADMIN?'<button class="btn" id="adm" style="margin-top:8px;position:relative">Beheer <i class="nbd adm" id="adcnt2" hidden style="position:static;margin-left:6px;vertical-align:middle"></i></button>':'');
++'<div id="vrq"></div><button class="btn ghost" id="lm">Lidmaatschap</button><button class="btn ghost" id="st">Instellingen</button>'+(ISADMIN?'<button class="btn" id="adm" style="margin-top:8px;position:relative">Beheer <i class="nbd adm" id="adcnt2" hidden style="position:static;margin-left:6px;vertical-align:middle"></i></button>':'');
 $("#bk").onclick=function(){home(p)};if(ISADMIN){$("#adm").onclick=function(){admin(p)};adminBadge()}$("#st").onclick=function(){settings(p)};$("#lm").onclick=function(){plans(p)};
-fillGast(p.id,true);sb.rpc("follow_counts",{uid:p.id}).then(function(r){var el=document.getElementById("fcc");if(el&&r.data)el.innerHTML=cntLine(r.data)})}
+fillGast(p.id,true);reqs(p);sb.rpc("follow_counts",{uid:p.id}).then(function(r){var el=document.getElementById("fcc");if(el&&r.data)el.innerHTML=cntLine(r.data)})}
 
+async function reqs(p){
+var el=document.getElementById("vrq");if(!el)return;
+var r=await sb.from("follows").select("follower").eq("followed",p.id).eq("status","pending").order("created_at",{ascending:false}).limit(50);
+el=document.getElementById("vrq");if(!el)return;
+if(r.error||!r.data||!r.data.length){el.innerHTML="";return}
+var ids=r.data.map(function(x){return x.follower});
+var pf=await sb.from("profiles").select("id,username,avatar_url,verification,plan").in("id",ids),pm={};(pf.data||[]).forEach(function(u){pm[u.id]=u});
+el=document.getElementById("vrq");if(!el)return;
+el.innerHTML='<div class="card" style="margin-top:12px"><b>Volgverzoeken <i class="nbd" style="margin-left:6px">'+ids.length+'</i></b>'+ids.map(function(i,k){var u=pm[i]||{username:"?"},v=u.verification==="verified";
+return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);margin-top:8px"><button class="back" data-m="'+k+'" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;padding:0"><span class="mini'+rg(u)+'">'+avh(u)+'</span><b style="overflow:hidden;text-overflow:ellipsis">@'+esc(u.username)+'</b>'+(v?'<span class="ck">\u2713</span>':'')+'</button><button class="btn" data-a="'+k+'" data-ok="1" style="width:auto;margin:0;padding:8px 14px;font-size:13px">Accepteren</button><button class="btn ghost" data-a="'+k+'" data-ok="0" style="width:auto;margin:0;padding:8px 12px;font-size:13px">Weigeren</button></div>'}).join("")+'</div>';
+el.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){member(ids[+b.dataset.m],p,function(){profile(p)})}});
+el.querySelectorAll("[data-a]").forEach(function(b){b.onclick=async function(){b.disabled=true;
+var q=await sb.rpc("volgverzoek_beslis",{p_follower:ids[+b.dataset.a],p_ok:b.dataset.ok==="1"});
+if(q.error){b.disabled=false;return}
+reqs(p);sb.rpc("follow_counts",{uid:p.id}).then(function(x){var f=document.getElementById("fcc");if(f&&x.data)f.innerHTML=cntLine(x.data)})}})}
 var ISADMIN=false;
 function adminBadge(){if(!ISADMIN)return;sb.rpc("admin_lijst").then(function(r){if(!r.data)return;var n=(r.data.verif||[]).length+(r.data.reports||[]).length;
 ["adcnt","adcnt2"].forEach(function(k){var e=document.getElementById(k);if(e){e.textContent=n;e.hidden=!n}})})}
@@ -727,7 +748,7 @@ $("#sd").disabled=false;
 if(i.error){say("Versturen lukt niet.");return}
 $("#tx").value="";if(typeof hideSug==="function")hideSug();var f=box.querySelector(".small.c");if(f)box.innerHTML="";add(i.data);$("#tx").focus()}
 $("#sd").onclick=send;
-sb.from("follows").select("followed,profiles!followed(username,verification,avatar_url,plan)").then(function(x){fol=(x.data||[]).map(function(y){return y.profiles}).filter(Boolean)});
+sb.from("follows").select("followed,profiles!followed(username,verification,avatar_url,plan)").eq("follower",p.id).eq("status","accepted").then(function(x){fol=(x.data||[]).map(function(y){return y.profiles}).filter(Boolean)});
 var sug=$("#sug"),tx=$("#tx"),cur=[],sq=0;
 function hideSug(){sug.hidden=true;sug.innerHTML="";cur=[]}
 function tok(){var v=tx.value,c=tx.selectionStart==null?v.length:tx.selectionStart,m=/(^|\s)@([A-Za-z0-9._]{0,20})$/.exec(v.slice(0,c));return m?{q:m[2].toLowerCase(),start:c-m[2].length-1,end:c}:null}
