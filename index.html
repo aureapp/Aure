@@ -326,28 +326,42 @@ app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatroom
 $("#bk").onclick=function(){home(p)};if(ISADMIN){$("#adm").onclick=function(){admin(p)};adminBadge()}$("#st").onclick=function(){settings(p)};$("#lm").onclick=function(){plans(p)};
 fillGast(p.id,true);sb.rpc("follow_counts",{uid:p.id}).then(function(r){var el=document.getElementById("fcc");if(el&&r.data)el.innerHTML=cntLine(r.data)})}
 
-async function reqCount(p){
-var r=await sb.from("follows").select("follower",{count:"exact",head:true}).eq("followed",p.id).eq("status","pending");
-var n=r.count||0,bt=document.getElementById("vqb"),bd=document.getElementById("vqn");
-if(!bt)return;bt.style.display=n?"grid":"none";bd.textContent=n;bd.hidden=!n}
-async function openReqs(p){
-var o=document.createElement("div");o.className="ov";
-o.onclick=function(e){if(e.target===o)o.remove()};
-o.innerHTML='<div class="sheet"><div class="small c">Laden\u2026</div></div>';document.body.appendChild(o);
-async function draw(){
-var r=await sb.from("follows").select("follower").eq("followed",p.id).eq("status","pending").order("created_at",{ascending:false}).limit(50);
-var ids=(r.data||[]).map(function(x){return x.follower});
-if(!ids.length){o.remove();reqCount(p);return}
-var pf=await sb.from("profiles").select("id,username,avatar_url,verification,plan").in("id",ids),pm={};(pf.data||[]).forEach(function(u){pm[u.id]=u});
-o.firstChild.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between"><b style="font:italic 400 19px Georgia,serif">Volgverzoeken</b><button class="x" id="vqx" aria-label="Sluiten" style="border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:4px 8px">\u00d7</button></div>'
-+ids.map(function(i,k){var u=pm[i]||{username:"?"},v=u.verification==="verified";
-return '<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);margin-top:8px"><button class="back" data-m="'+k+'" style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;text-align:left;padding:0;font-weight:500"><span class="mini sm'+rg(u)+'" style="width:28px;height:28px">'+avh(u)+'</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px">@'+esc(u.username)+'</span>'+(v?'<span class="ck">\u2713</span>':'')+'</button><button class="btn" data-a="'+k+'" data-ok="1" style="width:auto;margin:0;padding:6px 12px;font-size:12px">Accepteren</button><button class="btn ghost" data-a="'+k+'" data-ok="0" style="width:auto;margin:0;padding:6px 10px;font-size:12px">Weigeren</button></div>'}).join("");
-o.querySelector("#vqx").onclick=function(){o.remove()};
-o.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){o.remove();member(ids[+b.dataset.m],p,function(){home(p)})}});
-o.querySelectorAll("[data-a]").forEach(function(b){b.onclick=async function(){b.disabled=true;
-var q=await sb.rpc("volgverzoek_beslis",{p_follower:ids[+b.dataset.a],p_ok:b.dataset.ok==="1"});
-if(q.error){b.disabled=false;return}draw();reqCount(p)}})}
-draw()}
+function rel(t){var x=(Date.now()-new Date(t).getTime())/1000;if(x<60)return "nu";if(x<3600)return Math.floor(x/60)+" min";if(x<86400)return Math.floor(x/3600)+" u";if(x<604800)return Math.floor(x/86400)+" d";return tijd(t)}
+async function meldingen(p){
+leave();setRoom(null);
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">\u2190 Terug</button></div><div class="c" style="margin:4px 0 6px"><i style="font:italic 400 22px Georgia,serif">Meldingen</i></div><div id="nl"><div class="small c">Laden\u2026</div></div>';
+$("#bk").onclick=function(){home(p)};
+var rq=await sb.from("follows").select("follower").eq("followed",p.id).eq("status","pending").order("created_at",{ascending:false}).limit(50);
+var ng=await sb.from("notifications").select("id,from_user,room,kind,read,created_at").eq("user_id",p.id).order("created_at",{ascending:false}).limit(60);
+var box=$("#nl");if(!box)return;
+if(ng.error&&rq.error){box.innerHTML='<div class="small c">Meldingen laden lukt niet.</div>';return}
+var req=(rq.data||[]).map(function(x){return x.follower}),pend={};req.forEach(function(i){pend[i]=1});
+var N=(ng.data||[]).filter(function(n){return n.room!=="dm"&&n.kind!=="request"&&!(n.room==="follow"&&n.kind!=="accepted"&&pend[n.from_user])});
+var ids=req.concat(N.map(function(n){return n.from_user})).filter(function(v,i,a){return v&&a.indexOf(v)===i});
+var pm={};if(ids.length){var pf=await sb.from("profiles").select("id,username,avatar_url,verification,plan").in("id",ids);(pf.data||[]).forEach(function(u){pm[u.id]=u})}
+function who(i){return pm[i]||{id:i,username:"iemand"}}
+function nm(u){return '<b>@'+esc(u.username)+'</b>'+(u.verification==="verified"?'<span class="ck">\u2713</span>':'')}
+var h="";
+if(req.length){h+='<div class="sec">Volgverzoeken</div><div class="card" style="padding:2px 14px;margin-top:8px">'+req.map(function(i,k){var u=who(i);
+return '<div style="display:flex;align-items:center;gap:8px;padding:10px 0'+(k?';border-top:1px solid var(--line)':'')+'"><button class="back" data-q="'+k+'" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;padding:0;font-weight:400"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--ink)">'+nm(u)+'</span></button><button class="btn" data-a="'+k+'" data-ok="1" style="width:auto;margin:0;padding:6px 12px;font-size:12px">Accepteren</button><button class="btn ghost" data-a="'+k+'" data-ok="0" style="width:auto;margin:0;padding:6px 10px;font-size:12px">Weigeren</button></div>'}).join("")+'</div>'}
+h+='<div class="sec">Activiteit</div>';
+if(!N.length)h+='<div class="card c small" style="margin-top:8px">Nog geen meldingen.</div>';
+else h+='<div class="card" style="padding:2px 14px;margin-top:8px">'+N.map(function(n,k){var u=who(n.from_user),t;
+if(n.room==="dm")t=nm(u)+' stuurde je een bericht';
+else if(n.room==="follow")t=n.kind==="accepted"?nm(u)+' heeft je volgverzoek geaccepteerd':nm(u)+' volgt je nu';
+else{var r=roomsC.filter(function(x){return x.slug===n.room})[0];t=nm(u)+' noemde je in <i style="font-family:Georgia,serif">'+esc(r?r.name:n.room)+'</i>'}
+return '<button class="back" data-n="'+k+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;font-weight:400;color:var(--ink)'+(k?';border-top:1px solid var(--line)':'')+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="flex:1;min-width:0;font-size:14px;line-height:1.35">'+t+'<span class="small" style="display:block;margin-top:2px">'+esc(rel(n.created_at))+'</span></span>'+(n.read?'':'<span style="flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold)"></span>')+'</button>'}).join("")+'</div>';
+box.innerHTML=h;
+box.querySelectorAll("[data-q]").forEach(function(b){b.onclick=function(){member(req[+b.dataset.q],p,function(){meldingen(p)})}});
+box.querySelectorAll("[data-a]").forEach(function(b){b.onclick=async function(){b.disabled=true;
+var q=await sb.rpc("volgverzoek_beslis",{p_follower:req[+b.dataset.a],p_ok:b.dataset.ok==="1"});
+if(q.error){b.disabled=false;return}meldingen(p)}});
+box.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){var n=N[+b.dataset.n],u=who(n.from_user);
+if(n.room==="dm")dmChat(p,u,function(){meldingen(p)});
+else if(n.room==="follow")member(n.from_user,p,function(){meldingen(p)});
+else{var r=roomsC.filter(function(x){return x.slug===n.room})[0];if(r)room(r,p)}}});
+sb.from("notifications").update({read:true}).eq("user_id",p.id).eq("read",false).neq("room","dm").then(function(){});
+unread={dm:unread.dm||0};paintBadges()}
 var ISADMIN=false;
 function adminBadge(){if(!ISADMIN)return;sb.rpc("admin_lijst").then(function(r){if(!r.data)return;var n=(r.data.verif||[]).length+(r.data.reports||[]).length;
 ["adcnt","adcnt2"].forEach(function(k){var e=document.getElementById(k);if(e){e.textContent=n;e.hidden=!n}})})}
@@ -484,13 +498,14 @@ $("#lo").onclick=async function(){stopNotifs();if(appChan){sb.removeChannel(appC
 
 var nchan=null,unread={},roomsC=[];
 function rg(u){return u&&u.plan==='diamond'?' rg-dia':(u&&u.plan==='gold'?' rg-gold':'')}
-function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n})}
-function banner(p,name,slug,from){
-var r=roomsC.filter(function(x){return x.slug===slug})[0];if(!r&&slug!=="dm")return;
+function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n});
+var t=0;Object.keys(unread).forEach(function(k){if(k!=="dm")t+=unread[k]||0});var a=document.getElementById("b-all");if(a){a.textContent=t>99?"99+":t;a.hidden=!t}}
+function banner(p,name,slug,from,kind){
+var r=roomsC.filter(function(x){return x.slug===slug})[0];if(!r&&slug!=="dm"&&slug!=="follow")return;
 var o=document.getElementById("bnr");if(o)o.remove();
 o=document.createElement("div");o.id="bnr";o.className="bn";
-o.innerHTML=slug==="dm"?'<b>@'+esc(name)+'</b> stuurde je een bericht<span class="small">Tik om te openen</span>':'<b>@'+esc(name)+'</b> noemde je in <b>'+esc(r.name)+'</b><span class="small">Tik om te openen</span>';
-o.onclick=function(){o.remove();if(slug==="dm")dmChat(p,from,function(){dmList(p)});else room(r,p)};
+o.innerHTML=slug==="follow"?'<b>@'+esc(name)+'</b> '+(kind==="request"?'wil je volgen':(kind==="accepted"?'heeft je volgverzoek geaccepteerd':'volgt je nu'))+'<span class="small">Tik om je meldingen te openen</span>':slug==="dm"?'<b>@'+esc(name)+'</b> stuurde je een bericht<span class="small">Tik om te openen</span>':'<b>@'+esc(name)+'</b> noemde je in <b>'+esc(r.name)+'</b><span class="small">Tik om te openen</span>';
+o.onclick=function(){o.remove();if(slug==="follow")meldingen(p);else if(slug==="dm")dmChat(p,from,function(){dmList(p)});else room(r,p)};
 document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove()},7000)}
 async function startNotifs(p){
 if(nchan)return;
@@ -502,7 +517,7 @@ if(n.room==="dm"&&curDm===n.from_user&&document.getElementById("dmm")){await sb.
 if(curRoom===n.room&&document.getElementById("msgs")){await sb.from("notifications").update({read:true}).eq("id",n.id);return}
 unread[n.room]=(unread[n.room]||0)+1;paintBadges();
 var f=await sb.from("profiles").select("username").eq("id",n.from_user).maybeSingle();
-banner(p,(f.data||{}).username||"iemand",n.room,n.from_user)}).subscribe()}
+banner(p,(f.data||{}).username||"iemand",n.room,n.from_user,n.kind)}).subscribe()}
 function stopNotifs(){if(nchan){sb.removeChannel(nchan);nchan=null}unread={};var o=document.getElementById("bnr");if(o)o.remove()}
 
 var DTF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
@@ -644,9 +659,9 @@ return r.access==="vip"?"Diamond en verified":(r.access==="age30"?"Vanaf 30 jaar
 var LOCKI='<svg viewBox="0 0 24 24" width="11" height="11" style="vertical-align:-1px;margin-right:4px;stroke:currentColor;fill:none;stroke-width:2" aria-hidden="true"><path d="M6 11V8a6 6 0 0112 0v3M5 11h14v10H5z"/></svg>';
 async function home(p){
 leave();startPresence(p);startNotifs(p);setRoom(null);
-app.innerHTML='<div class="tb"><div class="bm"><span class="logo"></span>Auré</div><div style="display:flex;align-items:center;gap:2px"><button class="ib" id="sqb" aria-label="Zoek leden"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="ib" id="vqb" aria-label="Volgverzoeken" style="display:none"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 19.5c.6-3.3 3.2-5.5 6.5-5.5s5.9 2.2 6.5 5.5M19 7v6M16 10h6"/></svg><i class="nbd adm" id="vqn" hidden></i></button><button class="ib" id="dmb" aria-label="Berichten"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i class="nbd" id="b-dm" hidden></i></button><button class="ib" id="pf" aria-label="Mijn profiel"><span class="mini'+rg(p)+'">'+avh(p)+'</span><i class="nbd adm" id="adcnt" hidden></i></button></div></div>'
+app.innerHTML='<div class="tb"><div class="bm"><span class="logo"></span>Auré</div><div style="display:flex;align-items:center;gap:2px"><button class="ib" id="sqb" aria-label="Zoek leden"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="ib" id="ntb" aria-label="Meldingen"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><i class="nbd adm" id="b-all" hidden></i></button><button class="ib" id="dmb" aria-label="Berichten"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i class="nbd" id="b-dm" hidden></i></button><button class="ib" id="pf" aria-label="Mijn profiel"><span class="mini'+rg(p)+'">'+avh(p)+'</span><i class="nbd adm" id="adcnt" hidden></i></button></div></div>'
 +'<div class="small" id="ao" style="margin:0 2px 4px"></div><div id="ins"></div><input type="text" id="sq" placeholder="Zoek leden…" maxlength="20" autocapitalize="none" autocomplete="off" style="margin:6px 0 10px" hidden><div id="sr"></div><div id="rl" class="small c">Laden…</div>';
-$("#pf").onclick=function(){profile(p)};$("#dmb").onclick=function(){dmList(p)};$("#vqb").onclick=function(){openReqs(p)};reqCount(p);paint();installHint();pushHint();adminBadge();
+$("#pf").onclick=function(){profile(p)};$("#dmb").onclick=function(){dmList(p)};$("#ntb").onclick=function(){meldingen(p)};paint();installHint();pushHint();adminBadge();
 $("#sqb").onclick=function(){var q=$("#sq");q.hidden=!q.hidden;if(!q.hidden)q.focus();else{q.value="";$("#sr").innerHTML=""}};
 var st=null,qn=0;
 $("#sq").oninput=function(){this.value=this.value.toLowerCase().replace(/[^a-z0-9._]/g,"").slice(0,20);var q=this.value;clearTimeout(st);var box=$("#sr");
