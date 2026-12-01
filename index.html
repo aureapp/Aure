@@ -169,6 +169,7 @@ button.chip{cursor:pointer}.chip.on{border-color:var(--gold);background:rgba(201
 .wlh{font:italic 400 24px/1.25 Georgia,"Times New Roman",serif}
 .wlt{font-size:14px;line-height:1.55;color:var(--mut);margin:8px auto 0;max-width:300px}
 .wln{font:400 56px/1.05 Georgia,"Times New Roman",serif;color:var(--acc);margin:10px 0}
+.tier{display:inline-block;margin-top:8px;font:600 10px system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--tc) 70%,transparent);color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent)}
 .send{display:flex;gap:8px;margin-top:10px}.send input{flex:1}.send button{width:auto;margin:0;padding:0 20px}
 </style>
 </head>
@@ -280,7 +281,7 @@ function lab(){return st==="accepted"?"Volgend":(st==="pending"?"Aangevraagd":"V
 function hint(){return u.is_private!==false&&st!=="accepted"?(st==="pending"?"Je verzoek is verstuurd. @"+u.username+" beslist of je mag volgen.":"Dit account is priv\u00e9. Je stuurt eerst een volgverzoek."):""}
 if(!mine)await readSt();
 var sub=[v?u.occupation:"",u.city].filter(Boolean).join(" · ");
-box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+(u.is_private!==false?'<div class="small" style="margin-top:4px">'+LOCKI+'Privé account</div>':'')+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c)+'</div>'
+box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2>'+tierHtml(u)+'<div class="small" style="margin-top:6px">'+esc(sub)+'</div>'+(u.is_private!==false?'<div class="small" style="margin-top:4px">'+LOCKI+'Privé account</div>':'')+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c)+'</div>'
 +(mine?'':'<button class="btn'+(st?' ghost':'')+'" id="fo">'+lab()+'</button><div class="small" id="fh" style="margin-top:6px">'+esc(hint())+'</div><button class="btn ghost" id="mdm" style="margin-top:8px">Bericht</button><div class="small" id="mdh" style="margin-top:8px" hidden>Alleen Diamond en verified leden kunnen een gesprek beginnen. Antwoorden kan iedereen.</div><div id="msg"></div>');
 fillGast(id,mine);
 if(!mine){$("#mdm").onclick=async function(){
@@ -320,7 +321,7 @@ o.querySelector("#oc").onclick=function(){o.remove()};document.body.appendChild(
 
 function profile(p,note){
 var v=p.verification==="verified",sub=[v?p.occupation:"",p.city].filter(Boolean).join(" · ");
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatrooms</button></div><div class="card c"><div class="avatar'+rg(p)+'">'+avh(p)+'</div><h2 style="margin:6px 0 2px">@'+esc(p.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+bioHtml(p,null)+'<div id="vgx"></div>'+((!p.bio&&!(p.interests||[]).length)?'<div class="small" style="margin-top:8px">Vertel iets over jezelf: voeg een bio en interesses toe via Instellingen.</div>':'')+'<div style="margin-top:8px;font-size:14px" id="fcc"></div><div class="small" style="margin-top:6px">Lidmaatschap: '+esc(v?"verified":p.plan)+' · '+(p.is_private!==false?LOCKI+'Privé account':'Openbaar account')+'</div></div>'
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatrooms</button></div><div class="card c"><div class="avatar'+rg(p)+'">'+avh(p)+'</div><h2 style="margin:6px 0 2px">@'+esc(p.username)+(v?'<span class="ck">✓</span>':'')+'</h2>'+tierHtml(p)+'<div class="small" style="margin-top:6px">'+esc(sub)+'</div>'+bioHtml(p,null)+'<div id="vgx"></div>'+((!p.bio&&!(p.interests||[]).length)?'<div class="small" style="margin-top:8px">Vertel iets over jezelf: voeg een bio en interesses toe via Instellingen.</div>':'')+'<div style="margin-top:8px;font-size:14px" id="fcc"></div><div class="small" style="margin-top:6px">'+(p.is_private!==false?LOCKI+'Privé account':'Openbaar account')+'</div></div>'
 +(note?'<div class="msg ok c">'+esc(note)+'</div>':'')
 +'<button class="btn ghost" id="lm">Lidmaatschap</button><button class="btn ghost" id="st">Instellingen</button>'+(ISADMIN?'<button class="btn" id="adm" style="margin-top:8px;position:relative">Beheer <i class="nbd adm" id="adcnt2" hidden style="position:static;margin-left:6px;vertical-align:middle"></i></button>':'');
 $("#bk").onclick=function(){home(p)};if(ISADMIN){$("#adm").onclick=function(){admin(p)};adminBadge()}$("#st").onclick=function(){settings(p)};$("#lm").onclick=function(){plans(p)};
@@ -416,9 +417,9 @@ privacy:["Privacyverklaring",[
 ["Welke gegevens we bewaren","Gebruikersnaam, e-mailadres, geboortejaar, profielfoto, stad en beroep (alleen als je die invult), je chatberichten en privéberichten, je blokkades en meldingen, en eventuele verificatieaanvragen."],
 ["Wachtlijst","Zet je je op de wachtlijst, dan bewaren we alleen je e-mailadres. We gebruiken het alleen om je te mailen wanneer Auré opent. Wil je van de lijst af, neem dan contact met ons op."],
 ["Waarvoor","Om je account te laten werken, om kamers voor jouw leeftijd en lidmaatschap te openen, om de chat te tonen, en om misbruik tegen te gaan."],
-["Wat anderen zien","Je gebruikersnaam, foto, stad, beroep (met vinkje) en je berichten. Je geboortejaar en e-mailadres zien andere leden nooit."],
+["Wat anderen zien","Je gebruikersnaam, foto, stad, beroep (met vinkje), je lidmaatschap (Bronze, Gold of Diamond), je aantal volgers en je berichten. Je account staat standaard op privé: dan beslis jij wie je mag volgen. Je geboortejaar en e-mailadres zien andere leden nooit."],
 ["Waar het staat","Je gegevens staan bij onze hostingpartner Supabase in een datacenter in de EU (Ierland). De website draait via GitHub Pages."],
-["Hoe lang","Berichten in De Avond wissen we de volgende ochtend. Al het andere bewaren we zolang je account bestaat. Verwijder je je account, dan wissen we je profiel, foto, berichten, blokkades en aanvragen."],
+["Hoe lang","Berichten in de chatkamers wissen we automatisch na 24 uur. Berichten in De Avond wissen we de volgende ochtend. Gemelde berichten bewaren we langer, zodat we misbruik kunnen controleren. Privéberichten en je profiel bewaren we zolang je account bestaat. Verwijder je je account, dan wissen we je profiel, foto, berichten, blokkades en aanvragen."],
 ["Jouw rechten","Je mag je gegevens inzien, laten verbeteren of laten wissen. Wissen kun je zelf via Instellingen → Account verwijderen. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens."]
 ,["Contact",LEGAL_MAIL?("Vragen over privacy? Mail naar "+LEGAL_MAIL+"."):"Contactgegevens volgen."]]]};
 function legal(k){
@@ -497,6 +498,7 @@ if(u.data){profile(u.data,"✓ Opgeslagen")}else{this.disabled=false;say("Opslaa
 $("#lo").onclick=async function(){stopNotifs();if(appChan){sb.removeChannel(appChan);appChan=null;appSub=false}await sb.auth.signOut();mode="login";auth()}}
 
 var nchan=null,unread={},roomsC=[];
+function tierHtml(u){var t={bronze:["Bronze","#b8864a"],gold:["Gold","#d6b565"],diamond:["Diamond","#8fb8d0"]}[(u&&u.plan)||"bronze"]||["Bronze","#b8864a"];return '<div><span class="tier" style="--tc:'+t[1]+'">'+t[0]+'</span></div>'}
 function rg(u){return u&&u.plan==='diamond'?' rg-dia':(u&&u.plan==='gold'?' rg-gold':'')}
 function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n});
 var t=0;Object.keys(unread).forEach(function(k){if(k!=="dm")t+=unread[k]||0});var a=document.getElementById("b-all");if(a){a.textContent=t>99?"99+":t;a.hidden=!t}}
@@ -820,10 +822,11 @@ function enter(p){var k="aure_welkom_"+p.id,seen=false;try{seen=!!localStorage.g
 async function welcome(p){
 var av=null;try{var a=await sb.from("rooms").select("opens,closes,days").eq("slug","avond").maybeSingle();av=a.data}catch(e){}
 var when=av&&av.opens?((av.days&&av.days.length?"Elke "+av.days.map(function(d){return DAYN[d]}).join(" en ")+" ":"Elke avond ")+"om "+hh(av.opens)):"Op een vaste avond";
+var du=av&&av.opens&&av.closes?Math.round(((mins(av.closes)-mins(av.opens)+1440)%1440)/60):1,dur=["","Eén uur","Twee uur","Drie uur","Vier uur"][du]||du+" uur";
 var S=[
 {i:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',t:"Welkom bij Auré, @"+p.username,b:"Auré is een community voor 18+. Geen eindeloze feed, maar echte gesprekken met mensen uit heel Nederland."},
 {i:'<path d="M4 5h16v11H9l-5 4z"/>',t:"Kies een kamer",b:"Elke kamer heeft een eigen sfeer: je regio, een thema of een exclusieve lounge. Noem iemand met @naam. Zie je iets wat niet kan? Tik op ⋯ naast een bericht om te melden of te blokkeren."},
-{i:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',t:"De Avond",b:when+" komt iedereen samen in één kamer, met een host en een thema. Eén uur, iedereen tegelijk. Wat daar gebeurt, blijft daar."}];
+{i:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',t:"De Avond",b:when+" komt iedereen samen in één kamer, met een host en een thema. "+dur+", iedereen tegelijk. Wat daar gebeurt, blijft daar."}];
 var n=0;
 function draw(){var x=S[n],last=n===S.length-1;
 app.innerHTML='<div class="hero" style="padding-bottom:8px"><div class="orb"></div><div class="wm" style="font-size:34px">Auré</div><div class="gl"></div><div class="tg">The community</div></div>'
