@@ -984,18 +984,24 @@ var r=roomsC.filter(function(x){return x.slug===n.room})[0];if(r)room(r,p)}})}
 var DTF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 async function dmList(p){
 leave();setRoom(null);
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Berichten</i></div><div id="grl"></div><div id="dl" class="small c">Laden…</div>';
-$("#bk").onclick=function(){home(p)};grList(p);
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button>'+(master(p)?'<button class="back" id="grn" style="font-size:14px">+ Nieuwe privé groep</button>':'')+'</div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Berichten</i></div><div id="dl" class="small c">Laden…</div>';
+$("#bk").onclick=function(){home(p)};if($("#grn"))$("#grn").onclick=function(){grNieuw(p)};
 var g=await sb.from("dms").select("id,sender,recipient,body,read,created_at").order("created_at",{ascending:false}).limit(300);
-var box=$("#dl");
+var gr=await sb.rpc("groep_lijst");
+var box=$("#dl");if(!box)return;
 if(g.error){box.textContent="Berichten laden lukt niet.";return}
 var th={},ord=[];(g.data||[]).forEach(function(m){var o=m.sender===p.id?m.recipient:m.sender;if(!th[o]){th[o]={last:m,n:0};ord.push(o)}if(m.recipient===p.id&&!m.read)th[o].n++});
-if(!ord.length){box.innerHTML='<div class="card c small">Nog geen berichten.'+(master(p)?' Open een profiel en tik op Bericht om een gesprek te beginnen.':' Je kunt antwoorden zodra iemand je een bericht stuurt.')+'</div>';return}
-var pf=await sb.from("profiles").select("id,username,verification,avatar_url,plan").in("id",ord),pm={};(pf.data||[]).forEach(function(u){pm[u.id]=u});
+var G=gr.data||[];
+if(!ord.length&&!G.length){box.innerHTML='<div class="card c small">Nog geen berichten.'+(master(p)?' Open een profiel en tik op Bericht om een gesprek te beginnen, of maak een privé groep.':' Je kunt antwoorden zodra iemand je een bericht stuurt.')+'</div>';return}
+var pm={};if(ord.length){var pf=await sb.from("profiles").select("id,username,verification,avatar_url,plan").in("id",ord);(pf.data||[]).forEach(function(u){pm[u.id]=u})}
+var items=G.map(function(x){return {g:x,t:new Date(x.tijd).getTime()}}).concat(ord.map(function(o){return {o:o,t:new Date(th[o].last.created_at).getTime()}}));
+items.sort(function(a,b){return b.t-a.t});
 box.className="";
-box.innerHTML='<div class="card" style="padding:4px 14px">'+ord.map(function(o,i){var u=pm[o]||{username:"?"},t=th[o],v=u.verification==="verified";
+box.innerHTML='<div class="card" style="padding:4px 14px">'+items.map(function(it,i){
+if(it.g){var x=it.g;return '<button class="back" data-i="'+i+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0"><span class="mini grav">'+esc((x.naam||"?")[0].toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+esc(x.naam)+'</b><span class="small" style="font-weight:400"> · '+x.leden+' leden</span><span class="small" style="display:block;font-weight:'+(x.ongelezen?'600':'400')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(x.laatste?esc((x.van?'@'+x.van+': ':'')+x.laatste):'Nog geen berichten')+'</span></span>'+(x.ongelezen?'<i class="nbd">'+x.ongelezen+'</i>':'')+'</button>'}
+var o=it.o,u=pm[o]||{username:"?"},t=th[o],v=u.verification==="verified";
 return '<button class="back" data-i="'+i+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="flex:1;min-width:0"><b>@'+esc(u.username)+'</b>'+(v?'<span class="ck">✓</span>':'')+'<span class="small" style="display:block;font-weight:'+(t.n?'600':'400')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(t.last.sender===p.id?'Jij: ':'')+esc(t.last.body)+'</span></span>'+(t.n?'<i class="nbd">'+t.n+'</i>':'')+'</button>'}).join("")+'</div>';
-box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var o=ord[+b.dataset.i];dmChat(p,pm[o]||{id:o,username:"?"},function(){dmList(p)})}})}
+box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var it=items[+b.dataset.i];if(it.g){grChat(p,it.g.id,function(){dmList(p)});return}dmChat(p,pm[it.o]||{id:it.o,username:"?"},function(){dmList(p)})}})}
 async function dmChat(p,u,back){
 leave();setRoom(null);curDm=u.id;
 var v=u.verification==="verified";
