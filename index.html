@@ -38,7 +38,7 @@ input[type=text],input[type=email],input[type=password]{width:100%;padding:13px;
 .mini.sm{width:20px;height:20px;font-size:11px;margin-right:6px}
 .dot{color:#9a8b84}.dot.on{color:#3fb97a}
 .fl{float:right;background:none;border:0;color:var(--mut);font-size:18px;line-height:1;cursor:pointer;padding:0 0 0 12px}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:40}
 .sheet{background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:440px;border:1px solid var(--line)}
 .sheet .btn{margin-top:10px}
 .cnt{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap;padding-left:8px}
@@ -169,8 +169,64 @@ button.chip{cursor:pointer}.chip.on{border-color:var(--gold);background:rgba(201
 .wlh{font:italic 400 24px/1.25 Georgia,"Times New Roman",serif}
 .wlt{font-size:14px;line-height:1.55;color:var(--mut);margin:8px auto 0;max-width:300px}
 .wln{font:400 56px/1.05 Georgia,"Times New Roman",serif;color:var(--acc);margin:10px 0}
-.tier{display:inline-block;margin-top:8px;font:600 10px system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--tc) 70%,transparent);color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent)}
 .send{display:flex;gap:8px;margin-top:10px}.send input{flex:1}.send button{width:auto;margin:0;padding:0 20px}
+.q{display:block;margin:0 0 4px;padding:6px 10px;border-left:3px solid var(--gold);border-radius:4px 12px 12px 4px;background:color-mix(in srgb,var(--gold) 12%,var(--card));font-size:12.5px;line-height:1.35;color:var(--mut);cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q b{color:var(--vg);font-weight:600;margin-right:4px}
+.g .bb{cursor:pointer}
+.flash .bb{animation:fl 1.4s ease}@keyframes fl{0%,50%{box-shadow:0 0 0 2px var(--gold)}100%{box-shadow:none}}
+.rbar{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 6px 8px 12px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px 14px 14px 6px;background:var(--card);font-size:13px}
+.rbar[hidden]{display:none}
+.rbar .tx2{flex:1;min-width:0}.rbar .tx2 b{color:var(--vg)}.rbar .tx2 span{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbar button{flex:none;width:32px;height:32px;border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+.hd .ib{width:32px;height:32px}.ib.on{color:var(--vg)}.ib.on svg{fill:currentColor;fill-opacity:.3}.ib.off{color:var(--mut)}
+.nr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.nr+.nr{border-top:1px solid var(--line)}
+.nr .tx2{flex:1;min-width:0;font-size:14px;line-height:1.35}.nr .tx2 .small{display:block;margin-top:2px}
+.nr .nd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.vm{display:flex;align-items:center;gap:10px;min-width:180px}
+.vp{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:12px;cursor:pointer}
+.g.me .vp{background:rgba(255,255,255,.25)}
+.vb{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}.vb i{display:block;height:100%;width:0;background:currentColor}
+.vt{font-size:12px;opacity:.8;min-width:30px;text-align:right}
+.pill .mic{background:none;color:var(--gold);border:1px solid var(--line)}
+.pill .rcx{background:none;color:var(--mut);border:1px solid var(--line)}
+.recl{flex:1;min-width:0;padding:8px 0;font-size:15px;color:#c0534b}.recl b{color:var(--ink);font-weight:600}
+.avatar img,.mini img,.av2 img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.lnk{background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.top .ib{color:var(--acc)}
+.rq{display:flex;gap:6px;margin-top:8px}.rq .btn{margin:0;width:auto;padding:8px 14px;font-size:13px}
+.pvt{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;color:var(--mut)}
+.srow{display:flex;gap:12px;overflow-x:auto;margin:4px -16px 2px;padding:6px 16px 8px;scrollbar-width:none}.srow::-webkit-scrollbar{display:none}
+.sb{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0;position:relative}
+.sb .sa{width:62px;height:62px;border-radius:50%;padding:3px;background:var(--line)}
+.sb.new .sa{background:linear-gradient(135deg,#f3e2bb,#c9a96e 50%,#9c7545)}
+.sb .sa>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid var(--bg);background:linear-gradient(135deg,#e9d3a6,#c9a96e 55%,#9c7545);color:#fff;font:20px Georgia,serif}
+.sb .sa img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-touch-callout:none}
+.sb .nm2{font-size:11px;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.sb .plus{position:absolute;right:0;top:44px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;border:2px solid var(--bg);display:grid;place-items:center;font-size:15px;line-height:1}
+.sv{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.svb{display:flex;gap:4px;padding:10px 10px 0}.svb i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.svb b{display:block;height:100%;background:#fff;width:0}
+.svh{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;font-size:14px}.svh .small{color:rgba(255,255,255,.65)}.svh .mini{margin:0}
+.svx{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;width:44px;height:44px;cursor:pointer}
+.svm{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+.svm img,.svm video{max-width:100%;max-height:100%;object-fit:contain;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.svm img{pointer-events:none}
+.svl,.svr{position:absolute;top:110px;bottom:90px;width:38%;z-index:2}.svl{left:0}.svr{right:0}
+.svf{display:flex;gap:10px;justify-content:center;padding:12px 16px 16px;position:relative;z-index:3;min-height:66px}
+.svbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:10px 16px;font:inherit;font-size:14px;cursor:pointer}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.mgi{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg);padding:0;cursor:pointer;display:grid;place-items:center;color:var(--mut);font:inherit}
+.mgi img,.mgi video{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-touch-callout:none;display:block}
+.mgi.add{border-style:dashed;color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.mgi.add b{font-size:26px;font-weight:400}
+.mgi .pl{position:absolute;right:7px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 1px 3px #000}
+.avatar.sr{box-shadow:0 0 0 3px var(--card),0 0 0 6px #c9a96e!important;cursor:pointer}
+.avq{font:italic 15px/1.35 Georgia,serif;margin-top:8px;color:var(--ink)}
+.avtop{margin:-4px 0 10px;padding:12px 14px;border-radius:16px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card));text-align:center}
+.avtop span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--vg);margin-bottom:4px}.avtop b{font:italic 400 17px/1.35 Georgia,serif}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.tier{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:3px 9px 3px 8px;border-radius:99px;font:600 9.5px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.16em;text-transform:uppercase;border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);color:var(--tc);background:color-mix(in srgb,var(--tc) 6%,transparent)}
+.tier i{width:5px;height:5px;border-radius:50%;background:var(--tc)}
+button.tier{cursor:pointer}
 </style>
 </head>
 <body>
@@ -178,6 +234,7 @@ button.chip{cursor:pointer}.chip.on{border-color:var(--gold);background:rgba(201
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
 <script>
 var sb=null,mode="login";
+document.addEventListener("contextmenu",function(e){if(e.target&&(e.target.tagName==="IMG"||e.target.tagName==="VIDEO"))e.preventDefault()});
 var app=document.getElementById("app");
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML}
 function $(q){return document.querySelector(q)}
@@ -266,37 +323,47 @@ function gastHtml(n,own){
 if(n>=VG_MIN)return '<div class="vgb"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Vaste gast · '+n+' Avonden</div>';
 if(!own)return "";var r=VG_MIN-n;return '<div class="small" style="margin-top:8px">Kom nog '+r+(r===1?' keer':' keer')+' naar De Avond voor het stempel <b style="color:var(--vg)">Vaste gast</b>.</div>'}
 function fillGast(uid,own){sb.rpc("avond_aantal",{uid:uid}).then(function(r){var el=document.getElementById("vgx");if(el&&!r.error)el.innerHTML=gastHtml(r.data||0,own)})}
-function cntLine(c){var f=c.followers||0,g=c.following||0;return '<b>'+f+'</b> '+(f===1?'volger':'volgers')+' · <b>'+g+'</b> volgend'}
+function cntLine(c,own){var f=c.followers||0,g=c.following||0;return '<button class="lnk" data-cl="f"><b>'+f+'</b> '+(f===1?'volger':'volgers')+'</button> · '+(own?'<button class="lnk" data-cl="g"><b>'+g+'</b> volgend</button>':'<span><b>'+g+'</b> volgend</span>')}
+function bindCnt(uid,p,back){document.querySelectorAll("[data-cl]").forEach(function(b){b.onclick=function(){followList(p,uid,b.dataset.cl,back)}})}
+async function followList(p,uid,kind,back){
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">'+(kind==="f"?"Volgers":"Volgend")+'</i></div><div id="fl" class="small c">Laden…</div>';
+$("#bk").onclick=back;
+var r=kind==="f"?await sb.rpc("volgers_lijst",{uid:uid}):await sb.rpc("volgend_lijst");
+var box=$("#fl");if(r.error){box.textContent="Laden lukt niet.";return}
+var L=r.data||[];if(!L.length){box.innerHTML='<div class="card c small">'+(kind==="f"?"Nog geen volgers.":"Je volgt nog niemand.")+'</div>';return}
+box.className="";box.innerHTML='<div class="card" style="padding:2px 14px">'+L.map(function(u,i){var v=u.verification==="verified";return '<button class="nr" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span class="tx2"><b>@'+esc(u.username)+'</b>'+(v?'<span class="ck">✓</span>':'')+'</span></button>'}).join("")+'</div>';
+box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var u=L[+b.dataset.i];if(u.id===p.id)profile(p);else member(u.id,p,function(){followList(p,uid,kind,back)})}})}
 async function member(id,p,back){
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="card c" id="mb"><div class="small">Laden…</div></div>';
 $("#bk").onclick=back;
-var pr=await sb.from("profiles").select("id,username,verification,avatar_url,city,occupation,plan,bio,interests,is_private").eq("id",id).maybeSingle();
+var MC="id,username,verification,avatar_url,city,occupation,plan,bio,interests",pr=await sb.from("profiles").select(MC+",is_private").eq("id",id).maybeSingle();if(pr.error)pr=await sb.from("profiles").select(MC).eq("id",id).maybeSingle();
 var box=$("#mb");
 if(!pr.data){box.innerHTML='<div class="small">Dit profiel is niet beschikbaar.</div>';return}
 var u=pr.data,v=u.verification==="verified",mine=id===p.id;
 var cn=await sb.rpc("follow_counts",{uid:id}),c=cn.data||{followers:0,following:0};
-var st=null;
-async function readSt(){var fr=await sb.from("follows").select("status").eq("follower",p.id).eq("followed",id).limit(1);st=fr.data&&fr.data.length?fr.data[0].status:null}
-function lab(){return st==="accepted"?"Volgend":(st==="pending"?"Aangevraagd":"Volgen")}
-function hint(){return u.is_private!==false&&st!=="accepted"?(st==="pending"?"Je verzoek is verstuurd. @"+u.username+" beslist of je mag volgen.":"Dit account is priv\u00e9. Je stuurt eerst een volgverzoek."):""}
-if(!mine)await readSt();
+var isF=false;
+var req=false;
+if(!mine){var fr=await sb.from("follows").select("followed").eq("followed",id).limit(1);isF=!!(fr.data&&fr.data.length);
+if(!isF&&u.is_private){var rq=await sb.from("follow_requests").select("target").eq("target",id).limit(1);req=!!(rq.data&&rq.data.length)}}
+function fLab(){return isF?"Volgend":(u.is_private?(req?"Verzoek verstuurd":"Volgverzoek sturen"):"Volgen")}
 var sub=[v?u.occupation:"",u.city].filter(Boolean).join(" · ");
-box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2>'+tierHtml(u)+'<div class="small" style="margin-top:6px">'+esc(sub)+'</div>'+(u.is_private!==false?'<div class="small" style="margin-top:4px">'+LOCKI+'Privé account</div>':'')+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c)+'</div>'
-+(mine?'':'<button class="btn'+(st?' ghost':'')+'" id="fo">'+lab()+'</button><div class="small" id="fh" style="margin-top:6px">'+esc(hint())+'</div><button class="btn ghost" id="mdm" style="margin-top:8px">Bericht</button><div class="small" id="mdh" style="margin-top:8px" hidden>Alleen Diamond en verified leden kunnen een gesprek beginnen. Antwoorden kan iedereen.</div><div id="msg"></div>');
-fillGast(id,mine);
+box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+'<div>'+tierHtml(u,false)+'</div>'+(u.is_private?'<div class="pvt">'+LOCKI+'Privé-account</div>':'')+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c,mine)+'</div>'+(u.is_private&&!isF&&!mine?'<div class="small" style="margin-top:10px">'+LOCKI+'Volg @'+esc(u.username)+' om de foto\'s, filmpjes en stories te zien.</div>':'')+'<div id="pmg"></div>'
++(mine?'':'<button class="btn'+(isF||req?' ghost':'')+'" id="fo">'+fLab()+'</button><button class="btn ghost" id="mdm" style="margin-top:8px">Bericht</button><div class="small" id="mdh" style="margin-top:8px" hidden>Alleen Diamond en verified leden kunnen een gesprek beginnen. Antwoorden kan iedereen.</div><div id="msg"></div>');
+fillGast(id,false);bindCnt(id,p,function(){member(id,p,back)});mediaGrid(document.getElementById("pmg"),id,p,mine);if(!mine)memberStories(id,u,p);
 if(!mine){$("#mdm").onclick=async function(){
 if(master(p)){dmChat(p,u,function(){member(id,p,back)});return}
 var rc=await sb.from("dms").select("id").eq("sender",id).limit(1);
 if(rc.data&&rc.data.length){dmChat(p,u,function(){member(id,p,back)})}else{$("#mdh").hidden=false}}}
 if(!mine){$("#fo").onclick=async function(){
-var bt=this;
-if(st==="accepted"&&u.is_private!==false&&!confirm("@"+u.username+" ontvolgen? Je moet dan opnieuw een verzoek sturen."))return;
-bt.disabled=true;
-var e=st?await sb.from("follows").delete().eq("follower",p.id).eq("followed",id):await sb.from("follows").insert({followed:id});
-if(e.error&&e.error.code!=="23505"){bt.disabled=false;say("Dat lukt niet. Probeer het opnieuw.");return}
-await readSt();
-bt.disabled=false;bt.className="btn"+(st?" ghost":"");bt.textContent=lab();$("#fh").textContent=hint();
-var nc=await sb.rpc("follow_counts",{uid:id});if(nc.data){c=nc.data;$("#fc").innerHTML=cntLine(c)}}}}
+this.disabled=true;var e;
+if(isF)e=await sb.from("follows").delete().eq("followed",id);
+else if(u.is_private)e=req?await sb.from("follow_requests").delete().eq("target",id):await sb.from("follow_requests").insert({target:id});
+else e=await sb.from("follows").insert({followed:id});
+if(e.error&&e.error.code!=="23505"){this.disabled=false;say("Dat lukt niet. Probeer het opnieuw.");return}
+if(isF){isF=false;c.followers=Math.max(0,(c.followers||0)-1)}
+else if(u.is_private){req=!req;if(req)say("Je verzoek is verstuurd. Je volgt @"+u.username+" zodra het is geaccepteerd.",true);else say("")}
+else{isF=true;c.followers=(c.followers||0)+1}
+this.disabled=false;this.className="btn"+(isF||req?" ghost":"");this.textContent=fLab();$("#fc").innerHTML=cntLine(c,false);bindCnt(id,p,function(){member(id,p,back)})}}}
 
 var PRICE={gold:"",diamond:""};
 var PINFO=[
@@ -321,51 +388,18 @@ o.querySelector("#oc").onclick=function(){o.remove()};document.body.appendChild(
 
 function profile(p,note){
 var v=p.verification==="verified",sub=[v?p.occupation:"",p.city].filter(Boolean).join(" · ");
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatrooms</button></div><div class="card c"><div class="avatar'+rg(p)+'">'+avh(p)+'</div><h2 style="margin:6px 0 2px">@'+esc(p.username)+(v?'<span class="ck">✓</span>':'')+'</h2>'+tierHtml(p)+'<div class="small" style="margin-top:6px">'+esc(sub)+'</div>'+bioHtml(p,null)+'<div id="vgx"></div>'+((!p.bio&&!(p.interests||[]).length)?'<div class="small" style="margin-top:8px">Vertel iets over jezelf: voeg een bio en interesses toe via Instellingen.</div>':'')+'<div style="margin-top:8px;font-size:14px" id="fcc"></div><div class="small" style="margin-top:6px">'+(p.is_private!==false?LOCKI+'Privé account':'Openbaar account')+'</div></div>'
-+(note?'<div class="msg ok c">'+esc(note)+'</div>':'')
-+'<button class="btn ghost" id="lm">Lidmaatschap</button><button class="btn ghost" id="st">Instellingen</button>'+(ISADMIN?'<button class="btn" id="adm" style="margin-top:8px;position:relative">Beheer <i class="nbd adm" id="adcnt2" hidden style="position:static;margin-left:6px;vertical-align:middle"></i></button>':'');
-$("#bk").onclick=function(){home(p)};if(ISADMIN){$("#adm").onclick=function(){admin(p)};adminBadge()}$("#st").onclick=function(){settings(p)};$("#lm").onclick=function(){plans(p)};
-fillGast(p.id,true);sb.rpc("follow_counts",{uid:p.id}).then(function(r){var el=document.getElementById("fcc");if(el&&r.data)el.innerHTML=cntLine(r.data)})}
-
-function rel(t){var x=(Date.now()-new Date(t).getTime())/1000;if(x<60)return "nu";if(x<3600)return Math.floor(x/60)+" min";if(x<86400)return Math.floor(x/3600)+" u";if(x<604800)return Math.floor(x/86400)+" d";return tijd(t)}
-async function meldingen(p){
-leave();setRoom(null);
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">\u2190 Terug</button></div><div class="c" style="margin:4px 0 6px"><i style="font:italic 400 22px Georgia,serif">Meldingen</i></div><div id="nl"><div class="small c">Laden\u2026</div></div>';
-$("#bk").onclick=function(){home(p)};
-var rq=await sb.from("follows").select("follower").eq("followed",p.id).eq("status","pending").order("created_at",{ascending:false}).limit(50);
-var ng=await sb.from("notifications").select("id,from_user,room,kind,read,created_at").eq("user_id",p.id).order("created_at",{ascending:false}).limit(60);
-var box=$("#nl");if(!box)return;
-if(ng.error&&rq.error){box.innerHTML='<div class="small c">Meldingen laden lukt niet.</div>';return}
-var req=(rq.data||[]).map(function(x){return x.follower}),pend={};req.forEach(function(i){pend[i]=1});
-var N=(ng.data||[]).filter(function(n){return n.room!=="dm"&&n.kind!=="request"&&!(n.room==="follow"&&n.kind!=="accepted"&&pend[n.from_user])});
-var ids=req.concat(N.map(function(n){return n.from_user})).filter(function(v,i,a){return v&&a.indexOf(v)===i});
-var pm={};if(ids.length){var pf=await sb.from("profiles").select("id,username,avatar_url,verification,plan").in("id",ids);(pf.data||[]).forEach(function(u){pm[u.id]=u})}
-function who(i){return pm[i]||{id:i,username:"iemand"}}
-function nm(u){return '<b>@'+esc(u.username)+'</b>'+(u.verification==="verified"?'<span class="ck">\u2713</span>':'')}
-var h="";
-if(req.length){h+='<div class="sec">Volgverzoeken</div><div class="card" style="padding:2px 14px;margin-top:8px">'+req.map(function(i,k){var u=who(i);
-return '<div style="display:flex;align-items:center;gap:8px;padding:10px 0'+(k?';border-top:1px solid var(--line)':'')+'"><button class="back" data-q="'+k+'" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;padding:0;font-weight:400"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--ink)">'+nm(u)+'</span></button><button class="btn" data-a="'+k+'" data-ok="1" style="width:auto;margin:0;padding:6px 12px;font-size:12px">Accepteren</button><button class="btn ghost" data-a="'+k+'" data-ok="0" style="width:auto;margin:0;padding:6px 10px;font-size:12px">Weigeren</button></div>'}).join("")+'</div>'}
-h+='<div class="sec">Activiteit</div>';
-if(!N.length)h+='<div class="card c small" style="margin-top:8px">Nog geen meldingen.</div>';
-else h+='<div class="card" style="padding:2px 14px;margin-top:8px">'+N.map(function(n,k){var u=who(n.from_user),t;
-if(n.room==="dm")t=nm(u)+' stuurde je een bericht';
-else if(n.room==="follow")t=n.kind==="accepted"?nm(u)+' heeft je volgverzoek geaccepteerd':nm(u)+' volgt je nu';
-else{var r=roomsC.filter(function(x){return x.slug===n.room})[0];t=nm(u)+' noemde je in <i style="font-family:Georgia,serif">'+esc(r?r.name:n.room)+'</i>'}
-return '<button class="back" data-n="'+k+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;font-weight:400;color:var(--ink)'+(k?';border-top:1px solid var(--line)':'')+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="flex:1;min-width:0;font-size:14px;line-height:1.35">'+t+'<span class="small" style="display:block;margin-top:2px">'+esc(rel(n.created_at))+'</span></span>'+(n.read?'':'<span style="flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold)"></span>')+'</button>'}).join("")+'</div>';
-box.innerHTML=h;
-box.querySelectorAll("[data-q]").forEach(function(b){b.onclick=function(){member(req[+b.dataset.q],p,function(){meldingen(p)})}});
-box.querySelectorAll("[data-a]").forEach(function(b){b.onclick=async function(){b.disabled=true;
-var q=await sb.rpc("volgverzoek_beslis",{p_follower:req[+b.dataset.a],p_ok:b.dataset.ok==="1"});
-if(q.error){b.disabled=false;return}meldingen(p)}});
-box.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){var n=N[+b.dataset.n],u=who(n.from_user);
-if(n.room==="dm")dmChat(p,u,function(){meldingen(p)});
-else if(n.room==="follow")member(n.from_user,p,function(){meldingen(p)});
-else{var r=roomsC.filter(function(x){return x.slug===n.room})[0];if(r)room(r,p)}}});
-sb.from("notifications").update({read:true}).eq("user_id",p.id).eq("read",false).neq("room","dm").then(function(){});
-unread={dm:unread.dm||0};paintBadges()}
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Chatrooms</button><button class="ib" id="mnu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="nbd adm" id="adcnt2" hidden></i></button></div><div class="card c"><div class="avatar'+rg(p)+'">'+avh(p)+'</div><h2 style="margin:6px 0 2px">@'+esc(p.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+(p.is_private?'<div class="pvt">'+LOCKI+'Privé-account</div>':'')+bioHtml(p,null)+'<div id="vgx"></div>'+((!p.bio&&!(p.interests||[]).length)?'<div class="small" style="margin-top:8px">Vertel iets over jezelf: voeg een bio en interesses toe via ☰ → Instellingen.</div>':'')+'<div style="margin-top:8px;font-size:14px" id="fcc"></div><div>'+tierHtml(p,true)+'</div><div id="pmg"></div></div>'
++(note?'<div class="msg ok c">'+esc(note)+'</div>':'');
+$("#bk").onclick=function(){home(p)};$("#mnu").onclick=function(){profMenu(p)};$("#tierb").onclick=function(){plans(p)};if(ISADMIN)adminBadge();
+fillGast(p.id,false);mediaGrid(document.getElementById("pmg"),p.id,p,true);sb.rpc("follow_counts",{uid:p.id}).then(function(r){var el=document.getElementById("fcc");if(el&&r.data){el.innerHTML=cntLine(r.data,true);bindCnt(p.id,p,function(){profile(p)})}})}
+function profMenu(p){var o=document.createElement("div");o.className="ov";
+o.innerHTML='<div class="sheet"><button class="btn ghost" id="m1">Instellingen</button><button class="btn ghost" id="m2">Lidmaatschap</button>'+(ISADMIN?'<button class="btn ghost" id="m3">Beheer<i class="nbd adm" id="adcnt3" hidden></i></button>':'')+'<button class="back" id="m4" style="width:100%;margin-top:6px">Sluiten</button></div>';
+o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o);
+o.querySelector("#m1").onclick=function(){o.remove();settings(p)};o.querySelector("#m2").onclick=function(){o.remove();plans(p)};o.querySelector("#m4").onclick=function(){o.remove()};
+if(ISADMIN){o.querySelector("#m3").onclick=function(){o.remove();admin(p)};adminBadge()}}
 var ISADMIN=false;
 function adminBadge(){if(!ISADMIN)return;sb.rpc("admin_lijst").then(function(r){if(!r.data)return;var n=(r.data.verif||[]).length+(r.data.reports||[]).length;
-["adcnt","adcnt2"].forEach(function(k){var e=document.getElementById(k);if(e){e.textContent=n;e.hidden=!n}})})}
+["adcnt","adcnt2","adcnt3"].forEach(function(k){var e=document.getElementById(k);if(e){e.textContent=n;e.hidden=!n}})})}
 function tijd(t){try{return new Date(t).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
 async function admin(p){
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Profiel</button></div><h2 style="margin:6px 0 10px">Beheer</h2><div id="msg"></div><div id="adv"><div class="small c">Laden…</div></div>';
@@ -374,13 +408,15 @@ var r=await sb.rpc("admin_lijst");
 if(r.error||!r.data){$("#adv").innerHTML='<div class="small c">Laden lukt niet. Ben je beheerder?</div>';return}
 var V=r.data.verif||[],R=r.data.reports||[];
 function row(l,v){return v?'<div class="small" style="margin-top:3px"><b style="color:var(--ink)">'+esc(l)+':</b> '+esc(v)+'</div>':''}
-var h='<div class="sec">Verificaties ('+V.length+')</div>';
+var h='<div class="sec">De Avond</div><div class="card" style="margin:8px 0 6px"><label style="margin-top:0">Onderwerp van De Avond</label><input type="text" id="avo" maxlength="140" placeholder="bijv. Wie betaalt op de eerste date?"><button class="btn" id="avs" style="margin-top:10px">Onderwerp opslaan</button></div><div class="sec">Verificaties ('+V.length+')</div>';
 h+=V.length?V.map(function(x,i){return '<div class="card" style="margin-bottom:10px"><b>@'+esc(x.username||"?")+'</b><span class="small"> · '+esc(tijd(x.created_at))+'</span>'+row("Naam",x.full_name)+row("Bekend van",x.known_for)+row("Instagram",x.instagram)+row("TikTok",x.tiktok)+row("Andere accounts",x.other_accounts)+row("E-mail",x.contact_email)+row("Management",x.mgmt_name)+row("Contact management",x.mgmt_contact)
 +'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-v="'+i+'" data-ok="1" style="margin:0">Goedkeuren</button><button class="btn ghost" data-v="'+i+'" data-ok="0" style="margin:0">Afwijzen</button></div></div>'}).join(""):'<div class="small c" style="margin-bottom:14px">Geen nieuwe aanvragen.</div>';
 h+='<div class="sec">Meldingen ('+R.length+')</div>';
 h+=R.length?R.map(function(x,i){return '<div class="card" style="margin-bottom:10px"><b>@'+esc(x.reported_name||"?")+'</b><span class="small"> · '+esc(x.room==="dm"?"privébericht":(x.room||""))+' · '+esc(tijd(x.created_at))+'</span>'+row("Reden",x.reason)+(x.message_text?'<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px">'+esc(x.message_text)+'</div>':'')
 +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+(x.message_id?'<button class="btn ghost" data-r="'+i+'" data-a="del" style="margin:0;flex:1">Bericht verwijderen</button>':'')+'<button class="btn ghost" data-r="'+i+'" data-a="ban" style="margin:0;flex:1">Account pauzeren</button><button class="btn" data-r="'+i+'" data-a="ok" style="margin:0;flex:1">Klaar</button></div></div>'}).join(""):'<div class="small c">Geen open meldingen.</div>';
 $("#adv").innerHTML=h;
+sb.from("rooms").select("topic").eq("slug","avond").maybeSingle().then(function(t){var e=document.getElementById("avo");if(e&&t.data)e.value=t.data.topic||""});
+$("#avs").onclick=async function(){this.disabled=true;var q=await sb.rpc("avond_onderwerp",{p_tekst:$("#avo").value});this.disabled=false;say(q.error?"Opslaan lukt niet.":"✓ Onderwerp opgeslagen.",!q.error)};
 document.querySelectorAll("[data-v]").forEach(function(b){b.onclick=async function(){var x=V[+b.dataset.v],ok=b.dataset.ok==="1";
 if(!ok&&!confirm("Aanvraag van @"+(x.username||"?")+" afwijzen?"))return;b.disabled=true;
 var q=await sb.rpc("admin_verificatie",{p_id:String(x.id),p_ok:ok});if(q.error){b.disabled=false;say("Dat lukt niet.");return}admin(p)}});
@@ -417,9 +453,9 @@ privacy:["Privacyverklaring",[
 ["Welke gegevens we bewaren","Gebruikersnaam, e-mailadres, geboortejaar, profielfoto, stad en beroep (alleen als je die invult), je chatberichten en privéberichten, je blokkades en meldingen, en eventuele verificatieaanvragen."],
 ["Wachtlijst","Zet je je op de wachtlijst, dan bewaren we alleen je e-mailadres. We gebruiken het alleen om je te mailen wanneer Auré opent. Wil je van de lijst af, neem dan contact met ons op."],
 ["Waarvoor","Om je account te laten werken, om kamers voor jouw leeftijd en lidmaatschap te openen, om de chat te tonen, en om misbruik tegen te gaan."],
-["Wat anderen zien","Je gebruikersnaam, foto, stad, beroep (met vinkje), je lidmaatschap (Bronze, Gold of Diamond), je aantal volgers en je berichten. Je account staat standaard op privé: dan beslis jij wie je mag volgen. Je geboortejaar en e-mailadres zien andere leden nooit."],
+["Wat anderen zien","Je gebruikersnaam, foto, stad, beroep (met vinkje) en je berichten. Je geboortejaar en e-mailadres zien andere leden nooit."],
 ["Waar het staat","Je gegevens staan bij onze hostingpartner Supabase in een datacenter in de EU (Ierland). De website draait via GitHub Pages."],
-["Hoe lang","Berichten in de chatkamers wissen we automatisch na 24 uur. Berichten in De Avond wissen we de volgende ochtend. Gemelde berichten bewaren we langer, zodat we misbruik kunnen controleren. Privéberichten en je profiel bewaren we zolang je account bestaat. Verwijder je je account, dan wissen we je profiel, foto, berichten, blokkades en aanvragen."],
+["Hoe lang","Berichten in De Avond wissen we de volgende ochtend, berichten in de andere chatkamers na 24 uur. Een gemeld bericht bewaren we tot we de melding hebben bekeken. Privéberichten (ook voice memo’s) en al het andere bewaren we zolang je account bestaat. Verwijder je je account, dan wissen we je profiel, foto, berichten, blokkades en aanvragen."],
 ["Jouw rechten","Je mag je gegevens inzien, laten verbeteren of laten wissen. Wissen kun je zelf via Instellingen → Account verwijderen. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens."]
 ,["Contact",LEGAL_MAIL?("Vragen over privacy? Mail naar "+LEGAL_MAIL+"."):"Contactgegevens volgen."]]]};
 function legal(k){
@@ -438,6 +474,8 @@ this.disabled=true;say("Bezig met verwijderen…",true);
 try{
 var f=await sb.storage.from("avatars").list(p.id);
 if(f.data&&f.data.length)await sb.storage.from("avatars").remove(f.data.map(function(x){return p.id+"/"+x.name}));
+try{var mf=await sb.storage.from("media").list(p.id,{limit:1000});if(mf.data&&mf.data.length)await sb.storage.from("media").remove(mf.data.map(function(x){return p.id+"/"+x.name}))}catch(e){}
+try{var vf=await sb.storage.from("voice").list(p.id,{limit:1000});if(vf.data&&vf.data.length)await sb.storage.from("voice").remove(vf.data.map(function(x){return p.id+"/"+x.name}))}catch(e){}
 var r=await sb.rpc("delete_my_account");
 if(r.error)throw r.error;
 stopNotifs();if(appChan){sb.removeChannel(appChan);appChan=null;appSub=false}
@@ -479,10 +517,14 @@ var bioEdit='<label>Over jou</label><textarea id="bi" maxlength="160" rows="3" p
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Profiel</button></div><div class="card c"><div class="avatar'+rg(p)+'" id="av">'+avh(p)+'</div><button class="back" id="ph">Foto wijzigen</button><input type="file" id="fi" accept="image/*" hidden></div>'
 +'<div class="card" style="margin-top:12px"><label style="margin-top:0">Gebruikersnaam</label><div style="font-size:16px;font-weight:600">@'+esc(p.username)+'</div><div class="small" style="margin-top:2px">Je gebruikersnaam is vast en kan niet worden gewijzigd.</div><label>Stad</label><input type="text" id="ct" maxlength="30" value="'+qa(p.city)+'" placeholder="bijv. Amsterdam">'+bioEdit
 +(v?'<label>Wat je doet</label><input type="text" id="oc" maxlength="30" value="'+qa(p.occupation)+'" placeholder="bijv. presentatrice">':'<p class="small">Met een vinkje kun je hier tonen wat je doet.</p>')
-+'<label>Account</label><div class="chk" style="margin-top:4px"><input type="checkbox" id="pv"'+(p.is_private!==false?' checked':'')+'><span><b>Privé account</b><span class="small" style="display:block;margin-top:2px">Staat standaard aan. Je persoonlijke foto\u2019s, video\u2019s en stories zijn dan niet openbaar. Je aantal volgers blijft wel zichtbaar. Zet het vinkje uit om je account openbaar te maken.</span></span></div>'
-+'<button class="btn" id="sv">Opslaan</button><div id="msg"></div></div>'+(v?'':'<button class="btn ghost" id="vq">Verificatie aanvragen</button>')+''+(isApp()&&pushOk()?'<button class="btn ghost" id="nt">Meldingen aanzetten</button>':'')+'<button class="btn ghost" id="bl">Geblokkeerde leden</button><button class="btn ghost" id="lo">Uitloggen</button><div class="c" style="margin-top:14px"><button class="back" id="g1">Voorwaarden</button> · <button class="back" id="g2">Privacy</button></div><div class="c"><button class="back" id="dz" style="color:#c96a6a;font-weight:500">Account verwijderen</button></div>';
++'<button class="btn" id="sv">Opslaan</button><div id="msg"></div></div>'+(v?'':'<button class="btn ghost" id="vq">Verificatie aanvragen</button>')+''+(isApp()&&pushOk()?'<button class="btn ghost" id="nt">Meldingen aanzetten</button>':'')+'<button class="btn ghost" id="pv">Privé-account: '+(p.is_private?'aan':'uit')+'</button><div class="small c" style="margin-top:6px">Bij een privé-account zien alleen je volgers je persoonlijke foto\'s, filmpjes en stories. Nieuwe volgers moeten eerst een verzoek sturen.</div><button class="btn ghost" id="sta"></button><div class="small c" style="margin-top:6px">Vrienden zijn je volgers. Kies je Iedereen, dan kan elk lid je stories zien (alleen met een openbaar account).</div><button class="btn ghost" id="snd">Geluidje bij meldingen: '+(sndOn()?'aan':'uit')+'</button><button class="btn ghost" id="bl">Geblokkeerde leden</button><button class="btn ghost" id="lo">Uitloggen</button><div class="c" style="margin-top:14px"><button class="back" id="g1">Voorwaarden</button> · <button class="back" id="g2">Privacy</button></div><div class="c"><button class="back" id="dz" style="color:#c96a6a;font-weight:500">Account verwijderen</button></div>';
 $("#g1").onclick=function(){legal("terms")};$("#g2").onclick=function(){legal("privacy")};$("#dz").onclick=function(){delAcc(p)};
-$("#bk").onclick=function(){profile(p)};$("#bl").onclick=function(){blocked(p)};if($("#nt"))$("#nt").onclick=async function(){this.disabled=true;var r=await enablePush(false);this.disabled=false;say(pushMsg(r),r==="aan")};if(!v)$("#vq").onclick=function(){verifyReq(p)};
+$("#bk").onclick=function(){profile(p)};$("#bl").onclick=function(){blocked(p)};function staLab(){var b=$("#sta");if(b)b.textContent="Wie ziet je stories: "+(p.is_private||p.story_audience==="friends"?"alleen vrienden":"iedereen")}staLab();
+$("#sta").onclick=async function(){if(p.is_private){say("Met een privé-account zien alleen je vrienden je stories. Zet je account op openbaar om Iedereen te kiezen.");return}
+var nw=p.story_audience==="friends"?"all":"friends";this.disabled=true;var r=await sb.rpc("story_instelling",{p_wie:nw});this.disabled=false;if(r.error){say("Dat lukt nu niet.");return}p.story_audience=nw;staLab();say(nw==="all"?"✓ Iedereen kan je nieuwe stories zien.":"✓ Alleen je vrienden zien je nieuwe stories.",true)};
+$("#pv").onclick=async function(){var nw=!p.is_private;this.disabled=true;var r=await sb.rpc("prive_zetten",{p_prive:nw});this.disabled=false;
+if(r.error){say("Dat lukt nu niet.");return}p.is_private=nw;this.textContent="Privé-account: "+(nw?"aan":"uit");staLab();say(nw?"✓ Je account is nu privé.":"✓ Je account is nu openbaar. Openstaande verzoeken zijn geaccepteerd.",true)};
+$("#snd").onclick=function(){var on=!sndOn();try{localStorage.setItem("aure_snd",on?"1":"0")}catch(e){}this.textContent="Geluidje bij meldingen: "+(on?"aan":"uit");if(on)setTimeout(ding,60)};if($("#nt"))$("#nt").onclick=async function(){this.disabled=true;var r=await enablePush(false);this.disabled=false;say(pushMsg(r),r==="aan")};if(!v)$("#vq").onclick=function(){verifyReq(p)};
 $("#ph").onclick=function(){$("#fi").click()};
 $("#bi").oninput=function(){$("#bic").textContent=this.value.length+"/160"};
 document.querySelectorAll("#ic .chip").forEach(function(b){b.onclick=function(){var x=INTER[+b.dataset.x],k=sel.indexOf(x);
@@ -491,37 +533,183 @@ $("#fi").onchange=async function(){var f=this.files[0];if(!f)return;say("Foto up
 try{var url=await uploadAvatar(f,p.id);var u=await sb.from("profiles").update({avatar_url:url}).eq("id",p.id).select().single();
 if(u.data){p=u.data;$("#av").innerHTML=avh(p);say("✓ Foto opgeslagen",true)}else say("Opslaan lukt niet.")}catch(e){say("Foto uploaden lukt niet.")}};
 $("#sv").onclick=async function(){
-var d={city:$("#ct").value.trim()||null,bio:$("#bi").value.trim().slice(0,160)||null,interests:sel,is_private:$("#pv").checked};if(v)d.occupation=($("#oc").value.trim())||null;
+var d={city:$("#ct").value.trim()||null,bio:$("#bi").value.trim().slice(0,160)||null,interests:sel};if(v)d.occupation=($("#oc").value.trim())||null;
 this.disabled=true;
 var u=await sb.from("profiles").update(d).eq("id",p.id).select().single();
 if(u.data){profile(u.data,"✓ Opgeslagen")}else{this.disabled=false;say("Opslaan lukt niet.")}};
 $("#lo").onclick=async function(){stopNotifs();if(appChan){sb.removeChannel(appChan);appChan=null;appSub=false}await sb.auth.signOut();mode="login";auth()}}
 
-var nchan=null,unread={},roomsC=[];
-function tierHtml(u){var t={bronze:["Bronze","#b8864a"],gold:["Gold","#d6b565"],diamond:["Diamond","#8fb8d0"]}[(u&&u.plan)||"bronze"]||["Bronze","#b8864a"];return '<div><span class="tier" style="--tc:'+t[1]+'">'+t[0]+'</span></div>'}
+var nchan=null,unread={},roomsC=[],bellN=0,actx=null;
+function sndOn(){try{return localStorage.getItem("aure_snd")!=="0"}catch(e){return true}}
+document.addEventListener("pointerdown",function(){try{if(!actx){var C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==="suspended")actx.resume()}catch(e){}},{passive:true});
+function ding(){if(!sndOn()||!actx)return;try{var t=actx.currentTime;[[880,0],[1318.5,.13]].forEach(function(f){var o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f[0];g.gain.setValueAtTime(0,t+f[1]);g.gain.linearRampToValueAtTime(.18,t+f[1]+.02);g.gain.exponentialRampToValueAtTime(.001,t+f[1]+.5);o.connect(g);g.connect(actx.destination);o.start(t+f[1]);o.stop(t+f[1]+.55)})}catch(e){}}
+function paintBell(){var e=document.getElementById("bellc");if(e){e.textContent=bellN>9?"9+":bellN;e.hidden=!bellN}}
+function refreshBell(){sb.from("notifications").select("id",{count:"exact",head:true}).eq("seen",false).neq("kind","msg").then(function(r){if(!r.error){bellN=r.count||0;paintBell()}})}
+var TIER={bronze:["Bronze","#b0814a"],gold:["Gold","#c9a24a"],diamond:["Diamond","#6fa8c8"]};
+function tierHtml(u,btn){var t=TIER[u&&u.plan]||TIER.bronze;return '<'+(btn?'button id="tierb"':'span')+' class="tier" style="--tc:'+t[1]+'"><i></i>'+t[0]+'</'+(btn?'button':'span')+'>'}
 function rg(u){return u&&u.plan==='diamond'?' rg-dia':(u&&u.plan==='gold'?' rg-gold':'')}
-function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n});
-var t=0;Object.keys(unread).forEach(function(k){if(k!=="dm")t+=unread[k]||0});var a=document.getElementById("b-all");if(a){a.textContent=t>99?"99+":t;a.hidden=!t}}
-function banner(p,name,slug,from,kind){
-var r=roomsC.filter(function(x){return x.slug===slug})[0];if(!r&&slug!=="dm"&&slug!=="follow")return;
+function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;e.textContent=n;e.hidden=!n})}
+function banner(p,u,n){
+var slug=n.room,k=n.kind||"mention",r=roomsC.filter(function(x){return x.slug===slug})[0];
+var pk=slug==="follow";if(!r&&slug!=="dm"&&!pk)return;
 var o=document.getElementById("bnr");if(o)o.remove();
 o=document.createElement("div");o.id="bnr";o.className="bn";
-o.innerHTML=slug==="follow"?'<b>@'+esc(name)+'</b> '+(kind==="request"?'wil je volgen':(kind==="accepted"?'heeft je volgverzoek geaccepteerd':'volgt je nu'))+'<span class="small">Tik om je meldingen te openen</span>':slug==="dm"?'<b>@'+esc(name)+'</b> stuurde je een bericht<span class="small">Tik om te openen</span>':'<b>@'+esc(name)+'</b> noemde je in <b>'+esc(r.name)+'</b><span class="small">Tik om te openen</span>';
-o.onclick=function(){o.remove();if(slug==="follow")meldingen(p);else if(slug==="dm")dmChat(p,from,function(){dmList(p)});else room(r,p)};
+var a='<b>@'+esc(u.username||"iemand")+'</b>',h;
+if(slug==="dm")h=a+' stuurde je een bericht';else if(k==="request")h=a+' wil je volgen';else if(k==="accept")h=a+' heeft je volgverzoek geaccepteerd';else if(pk)h=a+' volgt je nu';else if(k==="reply")h=a+' reageerde op je in <b>'+esc(r.name)+'</b>';else if(k==="msg")h='Nieuw bericht in <b>'+esc(r.name)+'</b> van '+a;else h=a+' noemde je in <b>'+esc(r.name)+'</b>';
+o.innerHTML=h+'<span class="small">Tik om te openen</span>';
+o.onclick=function(){o.remove();if(slug==="dm")dmChat(p,u,function(){dmList(p)});else if(pk){if(k==="request")inbox(p);else member(u.id,p,function(){home(p)})}else room(r,p)};
 document.body.appendChild(o);setTimeout(function(){if(o.parentNode)o.remove()},7000)}
 async function startNotifs(p){
 if(nchan)return;
 var g=await sb.from("notifications").select("room").eq("read",false);
-unread={};(g.data||[]).forEach(function(x){unread[x.room]=(unread[x.room]||0)+1});paintBadges();
+unread={};(g.data||[]).forEach(function(x){unread[x.room]=(unread[x.room]||0)+1});paintBadges();refreshBell();
 nchan=sb.channel("notif-"+p.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+p.id},async function(e){
-var n=e.new;
-if(n.room==="dm"&&curDm===n.from_user&&document.getElementById("dmm")){await sb.from("notifications").update({read:true}).eq("id",n.id);return}
-if(curRoom===n.room&&document.getElementById("msgs")){await sb.from("notifications").update({read:true}).eq("id",n.id);return}
-unread[n.room]=(unread[n.room]||0)+1;paintBadges();
-var f=await sb.from("profiles").select("username").eq("id",n.from_user).maybeSingle();
-banner(p,(f.data||{}).username||"iemand",n.room,n.from_user,n.kind)}).subscribe()}
-function stopNotifs(){if(nchan){sb.removeChannel(nchan);nchan=null}unread={};var o=document.getElementById("bnr");if(o)o.remove()}
+var n=e.new,k=n.kind||"mention";
+if(n.room==="dm"&&curDm===n.from_user&&document.getElementById("dmm")){await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
+if(n.room!=="dm"&&n.room!=="follow"&&curRoom===n.room&&document.getElementById("msgs")){if(k!=="msg")ding();await sb.from("notifications").update({read:true,seen:true}).eq("id",n.id);return}
+if(n.room!=="follow"){unread[n.room]=(unread[n.room]||0)+1;paintBadges()}
+if(k!=="msg"){bellN++;paintBell()}
+ding();
+var f=await sb.from("profiles").select("id,username,verification,avatar_url,plan").eq("id",n.from_user).maybeSingle();
+banner(p,f.data||{id:n.from_user,username:"iemand"},n)}).subscribe()}
+function stopNotifs(){if(nchan){sb.removeChannel(nchan);nchan=null}unread={};bellN=0;var o=document.getElementById("bnr");if(o)o.remove()}
 
+var surlC={};
+function surl(path){var c=surlC[path];if(c&&c.t>Date.now())return Promise.resolve(c.u);
+return sb.storage.from("media").createSignedUrl(path,3600).then(function(r){if(r.error||!r.data)return null;surlC[path]={u:r.data.signedUrl,t:Date.now()+3000e3};return r.data.signedUrl})}
+function attr(u){return String(u||"").replace(/"/g,"%22")}
+var toastT=null;function toast(t,ms){var e=document.getElementById("tst");if(!e){e=document.createElement("div");e.id="tst";e.className="toast";document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},ms||2800)}
+function ago(t){var m=Math.max(1,Math.round((Date.now()-new Date(t).getTime())/60000));return m<60?m+" min":Math.floor(m/60)+" u"}
+function pickMedia(cb){var i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.style.display="none";document.body.appendChild(i);i.onchange=function(){var f=i.files[0];i.remove();if(f)cb(f)};i.click()}
+function vidDur(f){return new Promise(function(res){var v=document.createElement("video"),u=URL.createObjectURL(f);v.preload="metadata";v.muted=true;v.onloadedmetadata=function(){URL.revokeObjectURL(u);res(v.duration||0)};v.onerror=function(){URL.revokeObjectURL(u);res(-1)};v.src=u})}
+async function prepMedia(f,maxSide){
+if(/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name||"")){
+if(f.size>20*1048576)throw "Dit filmpje is te groot (maximaal 20 MB). Kies een korter filmpje.";
+var d=await vidDur(f);if(d>15.5)throw "Een filmpje mag maximaal 15 seconden zijn.";
+var ty=f.type||"video/mp4",ext=/quicktime|\.mov$/i.test(ty+f.name)?"mov":(/webm/.test(ty)?"webm":"mp4");if(ext==="mov")ty="video/quicktime";return {blob:f,type:ty,ext:ext,kind:"video"}}
+if(!/^image\//.test(f.type))throw "Kies een foto of een filmpje.";
+var img=await new Promise(function(res,rej){var i=new Image(),u=URL.createObjectURL(f);i.onload=function(){URL.revokeObjectURL(u);res(i)};i.onerror=function(){rej("Deze foto kan niet worden geopend.")};i.src=u});
+var sc=Math.min(1,maxSide/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+var b=await new Promise(function(r){c.toBlob(r,"image/jpeg",.85)});return {blob:b,type:"image/jpeg",ext:"jpg",kind:"image"}}
+async function upMedia(p,m){var path=p.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+m.ext;var up=await sb.storage.from("media").upload(path,m.blob,{contentType:m.type});if(up.error)throw "Uploaden lukt niet. Probeer het opnieuw.";return path}
+function errTxt(e){return typeof e==="string"?e:"Dat lukt nu niet. Probeer het opnieuw."}
+
+function addStory(p,done){pickMedia(async function(f){toast("Story plaatsen…",60000);
+try{var m=await prepMedia(f,1920);var path=await upMedia(p,m);var i=await sb.from("stories").insert({path:path,kind:m.kind});
+if(i.error){sb.storage.from("media").remove([path]);throw "Plaatsen lukt niet."}toast("✓ Je story staat online, 24 uur lang.");if(done)done()}catch(e){toast(errTxt(e),4000)}})}
+async function loadStories(p){var el=document.getElementById("str");if(!el)return;
+var since=new Date(Date.now()-864e5).toISOString();
+sb.from("stories").select("id,path").eq("user_id",p.id).lt("created_at",since).then(function(o){var L=o.data||[];if(!L.length)return;sb.storage.from("media").remove(L.map(function(x){return x.path}));sb.from("stories").delete().in("id",L.map(function(x){return x.id})).then(function(){})});
+var q=await sb.from("stories").select("id,user_id,path,kind,created_at").gte("created_at",since).order("created_at",{ascending:true}).limit(300);
+if(q.error){el.innerHTML="";return}
+var fq=await sb.from("follows").select("followed"),fs={};(fq.data||[]).forEach(function(x){fs[x.followed]=1});
+var vq=await sb.from("story_views").select("story_id"),vs={};(vq.data||[]).forEach(function(x){vs[x.story_id]=1});
+var by={},ord=[];(q.data||[]).forEach(function(x){if(x.user_id!==p.id&&!fs[x.user_id])return;if(!by[x.user_id]){by[x.user_id]=[];ord.push(x.user_id)}by[x.user_id].push(x)});
+function unseen(u){return by[u].some(function(x){return !vs[x.id]})}
+var others=ord.filter(function(u){return u!==p.id});others.sort(function(a,b){return (unseen(b)?1:0)-(unseen(a)?1:0)});
+var pm={};if(others.length){var pf=await sb.from("profiles").select("id,username,avatar_url,plan,verification").in("id",others);(pf.data||[]).forEach(function(u){pm[u.id]=u})}
+var groups=[];if(by[p.id])groups.push({u:p,s:by[p.id]});others.forEach(function(u){if(pm[u])groups.push({u:pm[u],s:by[u]})});
+el=document.getElementById("str");if(!el)return;
+function bub(u,cls,i,lab){return '<button class="sb'+cls+'" data-g="'+i+'"><span class="sa"><span>'+avh(u)+'</span></span><span class="nm2">'+esc(lab)+'</span></button>'}
+var h='<div class="srow"><button class="sb'+(by[p.id]?'':'')+'" id="sme"><span class="sa"><span>'+avh(p)+'</span></span><span class="nm2">Jouw story</span><span class="plus" id="sadd">+</span></button>';
+groups.forEach(function(g,i){if(g.u.id!==p.id)h+=bub(g.u,unseen(g.u.id)?" new":"",i,"@"+g.u.username)});
+el.innerHTML=h+'</div>';
+var meB=$("#sme");if(by[p.id])meB.querySelector(".sa").style.background="linear-gradient(135deg,#f3e2bb,#c9a96e 50%,#9c7545)";
+meB.onclick=function(e){if(e.target.id==="sadd"||!by[p.id]){addStory(p,function(){loadStories(p)});return}storyViewer(p,groups,0,vs,function(){loadStories(p)})};
+el.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){storyViewer(p,groups,+b.dataset.g,vs,function(){loadStories(p)})}})}
+function storyViewer(p,groups,gi,vs,done){
+var o=document.createElement("div");o.className="sv";document.body.appendChild(o);
+var si=0,timer=null,vid=null,live=true;
+function stop(){clearTimeout(timer);if(vid){try{vid.pause()}catch(e){}vid=null}}
+function close(){live=false;stop();o.remove();if(done)done()}
+function next(){si++;show()}
+function bar(ms){var b=o.querySelectorAll(".svb i b")[si];if(!b)return;b.style.transition="none";b.style.width="0";void b.offsetWidth;b.style.transition="width "+ms+"ms linear";b.style.width="100%"}
+function show(){stop();if(!live)return;var g=groups[gi];if(!g){close();return}if(si>=g.s.length){gi++;si=0;show();return}if(si<0)si=0;
+var x=g.s[si],mine=g.u.id===p.id;
+o.innerHTML='<div class="svb">'+g.s.map(function(_,i){return '<i><b style="width:'+(i<si?100:0)+'%"></b></i>'}).join("")+'</div><div class="svh"><span class="mini'+rg(g.u)+'">'+avh(g.u)+'</span><b>@'+esc(g.u.username)+'</b><span class="small">'+esc(ago(x.created_at))+'</span><button class="svx" aria-label="Sluiten">✕</button></div><div class="svm"><div class="small" style="color:#aaa">Laden…</div></div><div class="svl"></div><div class="svr"></div><div class="svf">'+(mine?'<button class="svbtn" id="svv">Bekeken door …</button><button class="svbtn" id="svd">Verwijderen</button>':'<button class="svbtn" id="svs" hidden>Geluid aan</button><button class="svbtn" id="svm">Melden</button>')+'</div>';
+o.querySelector(".svx").onclick=close;
+o.querySelector(".svl").onclick=function(){if(si>0)si--;else if(gi>0){gi--;si=0}show()};
+o.querySelector(".svr").onclick=next;
+if(!mine&&!vs[x.id]){vs[x.id]=1;sb.from("story_views").insert({story_id:x.id}).then(function(){})}
+if(mine){sb.rpc("story_aantallen").then(function(r){var b=o.querySelector("#svv");if(!b)return;var n=0;(r.data||[]).forEach(function(y){if(y.story_id===x.id)n=y.aantal});b.textContent="Bekeken door "+n});
+o.querySelector("#svv").onclick=function(){stop();kijkers(x,show)};
+o.querySelector("#svd").onclick=async function(){stop();if(!confirm("Deze story verwijderen?")){show();return}
+await sb.from("stories").delete().eq("id",x.id);sb.storage.from("media").remove([x.path]);g.s.splice(si,1);if(!g.s.length){groups.splice(gi,1);si=0}show()}}
+else o.querySelector("#svm").onclick=function(){stop();reportStory(g.u,x,show)};
+surl(x.path).then(function(u){if(!live||groups[gi]!==g||g.s[si]!==x)return;var m=o.querySelector(".svm");if(!u){m.innerHTML='<div class="small" style="color:#aaa">Laden lukt niet.</div>';timer=setTimeout(next,2500);return}
+if(x.kind==="video"){m.innerHTML='<video playsinline autoplay disablepictureinpicture controlslist="nodownload noplaybackrate nofullscreen" preload="auto"></video>';var v=m.querySelector("video");vid=v;
+v.onended=next;v.onloadedmetadata=function(){bar((v.duration||10)*1000)};v.src=u;
+v.play().catch(function(){v.muted=true;v.play().catch(function(){});var sb2=o.querySelector("#svs");if(sb2){sb2.hidden=false;sb2.onclick=function(){v.muted=false;sb2.hidden=true}}})}
+else{m.innerHTML='<img alt="">';var im=m.querySelector("img");im.onload=function(){bar(5000);timer=setTimeout(next,5000)};im.src=u}})}
+show()}
+async function kijkers(x,back){var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="sheet" style="max-height:70vh;overflow:auto"><b>Bekeken door</b><div id="kl" class="small" style="margin-top:8px">Laden…</div><button class="btn ghost" id="kc">Sluiten</button></div>';document.body.appendChild(o);
+function close(){o.remove();back()}o.querySelector("#kc").onclick=close;o.onclick=function(e){if(e.target===o)close()};
+var r=await sb.rpc("story_kijkers",{p_story:x.id}),L=r.data||[],box=o.querySelector("#kl");
+box.innerHTML=r.error?"Laden lukt niet.":(!L.length?"Nog niemand heeft je story bekeken.":L.map(function(u){return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;font-size:14px;color:var(--ink)"><span class="mini'+rg(u)+'">'+avh(u)+'</span><b>@'+esc(u.username)+'</b><span class="small" style="margin-left:auto">'+esc(ago(u.viewed_at))+' geleden</span></div>'}).join(""))}
+function reportStory(u,x,back){var R=[["spam","Spam of reclame"],["intimidatie","Intimidatie of pesten"],["seksueel","Seksuele of ongewenste inhoud"],["minderjarig","Lijkt minderjarig"],["anders","Anders"]];
+var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="sheet"><b>Waarom meld je deze story?</b>'+R.map(function(r){return '<button class="btn ghost" data-r="'+r[0]+'">'+r[1]+'</button>'}).join("")+'<button class="back" id="rc" style="width:100%;margin-top:6px">Annuleren</button></div>';document.body.appendChild(o);
+o.querySelector("#rc").onclick=function(){o.remove();back()};
+o.querySelectorAll("[data-r]").forEach(function(b){b.onclick=async function(){var i=await sb.from("reports").insert({reported:u.id,message_text:"Story ("+(x.kind==="video"?"filmpje":"foto")+") van @"+u.username+": "+x.path,room:"story",reason:b.dataset.r});
+o.querySelector(".sheet").innerHTML='<b>'+(i.error?"Melden lukt niet. Probeer het later opnieuw.":"Bedankt, we kijken ernaar.")+'</b>';setTimeout(function(){o.remove();back()},1500)}})}
+async function memberStories(id,u,p){var since=new Date(Date.now()-864e5).toISOString();
+var q=await sb.from("stories").select("id,user_id,path,kind,created_at").eq("user_id",id).gte("created_at",since).order("created_at",{ascending:true});
+var L=q.data||[],av=document.querySelector("#mb .avatar");if(!L.length||!av)return;av.classList.add("sr");
+av.onclick=async function(){var vq=await sb.from("story_views").select("story_id"),vs={};(vq.data||[]).forEach(function(x){vs[x.story_id]=1});storyViewer(p,[{u:u,s:L}],0,vs,null)}}
+async function mediaGrid(el,owner,p,own){if(!el)return;
+var q=await sb.from("profile_media").select("id,path,kind,created_at").eq("user_id",owner).order("created_at");
+if(q.error){el.innerHTML="";return}var L=q.data||[];
+if(!own&&!L.length){el.innerHTML="";return}
+el.innerHTML='<div class="mg">'+L.map(function(m,i){return '<button class="mgi" data-i="'+i+'"><span class="small">…</span></button>'}).join("")+(own&&L.length<3?'<button class="mgi add" id="mga"><b>+</b><span class="small">Foto of filmpje</span></button>':'')+'</div>'+(own&&!L.length?'<div class="small" style="margin-top:6px">Zet hier maximaal 3 foto\'s of filmpjes (tot 15 seconden).</div>':'');
+L.forEach(function(m,i){surl(m.path).then(function(u){var b=el.querySelector('[data-i="'+i+'"]');if(!b||!u)return;
+b.innerHTML=m.kind==="video"?'<video muted playsinline preload="metadata" src="'+attr(u)+'#t=0.1"></video><span class="pl">▶</span>':'<img alt="" src="'+attr(u)+'">'})});
+el.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){mediaView(L,+b.dataset.i,own,function(){mediaGrid(el,owner,p,own)})}});
+var ad=el.querySelector("#mga");if(ad)ad.onclick=function(){pickMedia(async function(f){toast("Uploaden…",60000);
+try{var m=await prepMedia(f,1440);var path=await upMedia(p,m);var i=await sb.from("profile_media").insert({path:path,kind:m.kind});
+if(i.error){sb.storage.from("media").remove([path]);throw (/maximaal 3/.test(i.error.message||"")?"Je kunt maximaal 3 foto's of filmpjes plaatsen.":"Opslaan lukt niet.")}
+toast("✓ Toegevoegd aan je profiel");mediaGrid(el,owner,p,own)}catch(e){toast(errTxt(e),4000)}})}}
+function mediaView(L,i,own,refresh){var o=document.createElement("div");o.className="sv";document.body.appendChild(o);var vid=null;
+function close(){if(vid)try{vid.pause()}catch(e){}o.remove()}
+function show(){if(vid)try{vid.pause()}catch(e){}vid=null;var m=L[i];
+o.innerHTML='<div class="svh"><span class="small">'+(i+1)+' van '+L.length+'</span><button class="svx" aria-label="Sluiten">✕</button></div><div class="svm"><div class="small" style="color:#aaa">Laden…</div></div>'+(L.length>1?'<div class="svl"></div><div class="svr"></div>':'')+'<div class="svf">'+(own?'<button class="svbtn" id="mvd">Verwijderen</button>':'')+'</div>';
+o.querySelector(".svx").onclick=close;
+if(L.length>1){o.querySelector(".svl").onclick=function(){i=(i-1+L.length)%L.length;show()};o.querySelector(".svr").onclick=function(){i=(i+1)%L.length;show()}}
+if(own)o.querySelector("#mvd").onclick=async function(){if(!confirm("Deze "+(m.kind==="video"?"video":"foto")+" van je profiel halen?"))return;var d=await sb.from("profile_media").delete().eq("id",m.id);if(d.error){toast("Verwijderen lukt niet.");return}sb.storage.from("media").remove([m.path]);close();refresh()};
+surl(m.path).then(function(u){var box=o.querySelector(".svm");if(!box)return;if(!u){box.innerHTML='<div class="small" style="color:#aaa">Laden lukt niet.</div>';return}
+if(m.kind==="video"){box.innerHTML='<video playsinline autoplay loop controls disablepictureinpicture controlslist="nodownload noplaybackrate nofullscreen"></video>';vid=box.querySelector("video");vid.src=u;vid.play().catch(function(){})}
+else box.innerHTML='<img alt="" src="'+attr(u)+'">'})}
+show()}
+
+async function inbox(p){
+leave();setRoom(null);
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Meldingen</i></div><div id="msg"></div><div id="nl" class="small c">Laden…</div>';
+$("#bk").onclick=function(){home(p)};
+var g=await sb.from("notifications").select("*").neq("kind","msg").order("created_at",{ascending:false}).limit(50);
+var box=$("#nl");
+if(g.error){box.textContent="Meldingen laden lukt niet.";return}
+var L=g.data||[];
+sb.rpc("meldingen_gezien").then(function(){bellN=0;paintBell()});
+if(!L.length){box.innerHTML='<div class="card c small">Nog geen meldingen. Hier zie je nieuwe volgers, tags, reacties en privéberichten.</div>';return}
+var ids=[];L.forEach(function(n){if(n.from_user&&ids.indexOf(n.from_user)<0)ids.push(n.from_user)});
+var pend={};if(L.some(function(n){return n.kind==="request"})){var fq=await sb.from("follow_requests").select("requester").eq("target",p.id);(fq.data||[]).forEach(function(x){pend[x.requester]=1})}
+var pf=await sb.from("profiles").select("id,username,verification,avatar_url,plan").in("id",ids),pm={};(pf.data||[]).forEach(function(u){pm[u.id]=u});
+if(!roomsC.length){var rr=await sb.from("rooms").select("*").order("sort");roomsC=(rr.data||[]).filter(function(r){return !r.hidden})}
+function rn(sl){var r=roomsC.filter(function(x){return x.slug===sl})[0];return r?r.name:"een kamer"}
+function txt(n,u){var a='<b>@'+esc(u.username||"iemand")+'</b>';
+if(n.room==="dm")return a+' stuurde je een privébericht';
+if(n.kind==="request")return a+' wil je volgen';
+if(n.kind==="accept")return a+' heeft je volgverzoek geaccepteerd';
+if(n.room==="follow")return a+' volgt je nu';
+if(n.kind==="reply")return a+' reageerde op je in <b>'+esc(rn(n.room))+'</b>';
+return a+' noemde je in <b>'+esc(rn(n.room))+'</b>'}
+box.className="";
+box.innerHTML='<div class="card" style="padding:2px 14px">'+L.map(function(n,i){var u=pm[n.from_user]||{username:"iemand"};
+return '<button class="nr" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span class="tx2">'+txt(n,u)+'<span class="small">'+esc(tijd(n.created_at))+'</span>'+(n.kind==="request"&&pend[n.from_user]?'<span class="rq"><span class="btn" data-ok="1" data-i="'+i+'">Accepteren</span><span class="btn ghost" data-ok="0" data-i="'+i+'">Weigeren</span></span>':'')+'</span>'+(n.seen?'':'<span class="nd"></span>')+'</button>'}).join("")+'</div>';
+box.querySelectorAll("[data-ok]").forEach(function(x){x.onclick=async function(e){e.stopPropagation();var n=L[+x.dataset.i],ok=x.dataset.ok==="1",wrap=x.parentNode;wrap.style.opacity=".5";
+var r=await sb.rpc("volgverzoek",{p_van:n.from_user,p_ok:ok});if(r.error){wrap.style.opacity="";say("Dat lukt nu niet.");return}delete pend[n.from_user];wrap.outerHTML='<span class="small" style="display:block;margin-top:6px">'+(ok?"Geaccepteerd: @"+esc((pm[n.from_user]||{}).username||"")+" volgt je nu.":"Geweigerd.")+'</span>'}});
+box.querySelectorAll(".nr[data-i]").forEach(function(b){b.onclick=function(){var n=L[+b.dataset.i],u=pm[n.from_user];
+if(n.room==="dm"){if(u)dmChat(p,u,function(){inbox(p)});return}
+if(n.room==="follow"){member(n.from_user,p,function(){inbox(p)});return}
+var r=roomsC.filter(function(x){return x.slug===n.room})[0];if(r)room(r,p)}})}
 var DTF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 async function dmList(p){
 leave();setRoom(null);
@@ -540,13 +728,24 @@ box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var o=
 async function dmChat(p,u,back){
 leave();setRoom(null);curDm=u.id;
 var v=u.verification==="verified";
-app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug" style="font-size:20px;padding:6px 12px 6px 0">←</button><div class="t"><i>@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</i></div><span class="sp"></span></div><div class="card" style="padding:0;position:relative"><div id="dmm" style="display:flex;flex-direction:column;gap:6px;padding:12px;min-height:240px;max-height:55vh;overflow-y:auto"></div></div><div class="pill"><input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div><div id="msg"></div>';
+app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug" style="font-size:20px;padding:6px 12px 6px 0">←</button><div class="t"><i>@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</i></div><span class="sp"></span></div><div class="card" style="padding:0;position:relative"><div id="dmm" style="display:flex;flex-direction:column;gap:6px;padding:12px;min-height:240px;max-height:55vh;overflow-y:auto"></div></div><div class="pill">'+(master(p)?'<button class="mic" id="mic" aria-label="Voice memo opnemen"><svg viewBox="0 0 24 24" width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button><button class="rcx" id="rcx" aria-label="Opname annuleren" hidden>✕</button><span class="recl" id="recl" hidden>● <b id="rt">0:00</b> Opnemen…</span>':'')+'<input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div><div id="msg"></div>';
 $("#bk").onclick=back;
 var box=$("#dmm"),seen={},TF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",hour:"2-digit",minute:"2-digit"});
+var DSEL0="id,sender,recipient,body,created_at",DSEL=DSEL0+",audio_path";
+function mmss(x){x=Math.max(0,Math.round(x||0));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
+function voiceEl(path,body){var w=document.createElement("div");w.className="vm";var d0=(/\((\d+:\d\d)\)/.exec(body||"")||[])[1]||"";
+w.innerHTML='<button class="vp" aria-label="Afspelen">▶</button><span class="vb"><i></i></span><span class="vt">'+esc(d0)+'</span>';
+var a=null,btn=w.querySelector(".vp"),bar=w.querySelector(".vb i"),tt=w.querySelector(".vt");
+btn.onclick=async function(e){e.stopPropagation();
+if(!a){btn.textContent="…";var u=await sb.storage.from("voice").createSignedUrl(path,3600);if(u.error||!u.data){btn.textContent="▶";say("Afspelen lukt niet.");return}
+a=new Audio(u.data.signedUrl);a.preload="auto";
+a.ontimeupdate=function(){if(a.duration&&isFinite(a.duration))bar.style.width=(a.currentTime/a.duration*100)+"%";tt.textContent=mmss(a.currentTime)};
+a.onended=function(){btn.textContent="▶";bar.style.width="0";tt.textContent=d0};a.onpause=function(){btn.textContent="▶"};a.onplay=function(){btn.textContent="❚❚"}}
+if(a.paused)a.play().catch(function(){btn.textContent="▶";say("Afspelen lukt niet.")});else a.pause()};return w}
 function add(m){if(!m||seen[m.id])return;seen[m.id]=1;
 var me=m.sender===p.id,d=document.createElement("div");d.className="g"+(me?" me":"");
 var row=document.createElement("div");row.className="row f";
-var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+esc(m.body)+'</div>';row.appendChild(c);
+var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+esc(m.body)+'</div>';if(m.audio_path){var bb=c.querySelector(".bb");bb.innerHTML="";bb.appendChild(voiceEl(m.audio_path,m.body))}row.appendChild(c);
 if(!me){var fb=document.createElement("button");fb.className="fl";fb.textContent="⋯";fb.setAttribute("aria-label","Melden of blokkeren");fb.onclick=function(){dmMenu(m)};row.appendChild(fb)}
 d.appendChild(row);var tm=document.createElement("div");tm.className="tm2";tm.textContent=DTF.format(new Date(m.created_at));d.appendChild(tm);
 var f=box.querySelector(".small.c");if(f)f.remove();
@@ -568,21 +767,48 @@ if(i.error&&i.error.code!=="23505"){o.innerHTML='<div class="sheet c"><b>Blokker
 o.innerHTML='<div class="sheet c"><b>@'+esc(u.username)+' is geblokkeerd.</b><p class="small">Je ziet dit gesprek niet meer. Je kunt dit terugdraaien via Instellingen.</p></div>';setTimeout(function(){close();dmList(p)},1900)}
 main();document.body.appendChild(o)}
 async function markRead(){
-if(unread.dm){sb.from("notifications").update({read:true}).eq("room","dm").eq("from_user",u.id).eq("read",false).then(function(){});
+if(unread.dm){sb.from("notifications").update({read:true,seen:true}).eq("room","dm").eq("from_user",u.id).eq("read",false).then(refreshBell);
 var l=await sb.from("notifications").select("id",{count:"exact",head:true}).eq("room","dm").eq("read",false);unread.dm=l.count||0;paintBadges()}
 sb.from("dms").update({read:true}).eq("sender",u.id).eq("recipient",p.id).eq("read",false).then(function(){})}
-var g=await sb.from("dms").select("id,sender,recipient,body,created_at").or("and(sender.eq."+p.id+",recipient.eq."+u.id+"),and(sender.eq."+u.id+",recipient.eq."+p.id+")").order("created_at",{ascending:false}).limit(100);
+function dq(){return sb.from("dms").select(DSEL).or("and(sender.eq."+p.id+",recipient.eq."+u.id+"),and(sender.eq."+u.id+",recipient.eq."+p.id+")").order("created_at",{ascending:false}).limit(100)}
+var g=await dq();if(g.error&&DSEL!==DSEL0){DSEL=DSEL0;g=await dq()}
 if(g.data)g.data.reverse().forEach(add);
 if(!box.children.length)box.innerHTML='<div class="small c" style="margin:auto">Nog geen berichten. Zeg hallo!</div>';
 markRead();
 dchan=sb.channel("dm-"+p.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"dms",filter:"recipient=eq."+p.id},function(e){
 if(e.new.sender!==u.id)return;add(e.new);markRead()}).subscribe();
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
-var i=await sb.from("dms").insert({recipient:u.id,body:t}).select("id,sender,recipient,body,created_at").single();
+var i=await sb.from("dms").insert({recipient:u.id,body:t}).select(DSEL).single();
 $("#sd").disabled=false;
 if(i.error){say("Versturen lukt niet. Alleen Diamond en verified leden kunnen een gesprek beginnen, en je kunt niet sturen naar iemand die je hebt geblokkeerd.");return}
 $("#tx").value="";add(i.data);$("#tx").focus()}
-$("#sd").onclick=send;$("#tx").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();send()}}}
+var rec=null,chunks=[],recT=null,recS=0,stream=null,cancelRec=false;
+function recUi(on){["mic","tx"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=on});["rcx","recl"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=!on});if(on)$("#rt").textContent="0:00"}
+function recMime(){var c=["audio/mp4","audio/webm;codecs=opus","audio/webm"];for(var i=0;i<c.length;i++){try{if(MediaRecorder.isTypeSupported(c[i]))return c[i]}catch(e){}}return ""}
+async function startRec(){
+if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Opnemen werkt niet in deze browser.");return}
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){say("Geef Auré toegang tot je microfoon om een voice memo op te nemen.");return}
+var mt=recMime();chunks=[];cancelRec=false;
+try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch(e){stream.getTracks().forEach(function(t){t.stop()});say("Opnemen werkt niet op dit toestel.");return}
+rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});clearInterval(recT);var secs=recS,r0=rec;rec=null;recUi(false);
+if(cancelRec||!chunks.length)return;var type=((r0&&r0.mimeType)||mt||"audio/mp4").split(";")[0];sendVoice(new Blob(chunks,{type:type}),type,secs)};
+say("");rec.start(250);recS=0;recUi(true);
+recT=setInterval(function(){recS++;var e=document.getElementById("rt");if(e)e.textContent=mmss(recS);if(recS>=60&&rec)rec.stop()},1000)}
+async function sendVoice(b,type,secs){
+if(secs<1){say("Te kort. Neem iets langer op.");return}
+$("#sd").disabled=true;say("Voice memo versturen…",true);
+var ext=type.indexOf("webm")>-1?"webm":(type.indexOf("ogg")>-1?"ogg":"m4a");
+var path=p.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+var up=await sb.storage.from("voice").upload(path,b,{contentType:type});
+if(up.error){$("#sd").disabled=false;say("Uploaden lukt niet. Probeer het opnieuw.");return}
+var i=await sb.from("dms").insert({recipient:u.id,body:"🎤 Spraakbericht ("+mmss(secs)+")",audio_path:path}).select(DSEL).single();
+$("#sd").disabled=false;
+if(i.error){sb.storage.from("voice").remove([path]).then(function(){});say("Versturen lukt niet.");return}
+say("");add(i.data)}
+if($("#mic")){$("#mic").onclick=startRec;$("#rcx").onclick=function(){cancelRec=true;if(rec)rec.stop()}}
+$("#sd").onclick=function(){if(rec){rec.stop();return}send()};$("#tx").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();send()}};
+var _bk=$("#bk").onclick;$("#bk").onclick=function(){if(rec){cancelRec=true;rec.stop()}_bk()}}
 var PLANS=["bronze","gold","diamond"],chan=null,pchan=null,homeChans=[],appChan=null,appN=0,myYear=null;
 function dot(n){return '<span class="dot'+(n?' on':'')+'">●</span> '}
 function showOnline(){var e=document.getElementById("ao");if(e)e.innerHTML=dot(appN)+appN+(appN===1?" lid online":" leden online")}
@@ -661,9 +887,9 @@ return r.access==="vip"?"Diamond en verified":(r.access==="age30"?"Vanaf 30 jaar
 var LOCKI='<svg viewBox="0 0 24 24" width="11" height="11" style="vertical-align:-1px;margin-right:4px;stroke:currentColor;fill:none;stroke-width:2" aria-hidden="true"><path d="M6 11V8a6 6 0 0112 0v3M5 11h14v10H5z"/></svg>';
 async function home(p){
 leave();startPresence(p);startNotifs(p);setRoom(null);
-app.innerHTML='<div class="tb"><div class="bm"><span class="logo"></span>Auré</div><div style="display:flex;align-items:center;gap:2px"><button class="ib" id="sqb" aria-label="Zoek leden"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="ib" id="ntb" aria-label="Meldingen"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><i class="nbd adm" id="b-all" hidden></i></button><button class="ib" id="dmb" aria-label="Berichten"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i class="nbd" id="b-dm" hidden></i></button><button class="ib" id="pf" aria-label="Mijn profiel"><span class="mini'+rg(p)+'">'+avh(p)+'</span><i class="nbd adm" id="adcnt" hidden></i></button></div></div>'
-+'<div class="small" id="ao" style="margin:0 2px 4px"></div><div id="ins"></div><input type="text" id="sq" placeholder="Zoek leden…" maxlength="20" autocapitalize="none" autocomplete="off" style="margin:6px 0 10px" hidden><div id="sr"></div><div id="rl" class="small c">Laden…</div>';
-$("#pf").onclick=function(){profile(p)};$("#dmb").onclick=function(){dmList(p)};$("#ntb").onclick=function(){meldingen(p)};paint();installHint();pushHint();adminBadge();
+app.innerHTML='<div class="tb"><div class="bm"><span class="logo"></span>Auré</div><div style="display:flex;align-items:center;gap:2px"><button class="ib" id="sqb" aria-label="Zoek leden"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="ib" id="blb" aria-label="Meldingen"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><i class="nbd adm" id="bellc" hidden></i></button><button class="ib" id="dmb" aria-label="Berichten"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i class="nbd" id="b-dm" hidden></i></button><button class="ib" id="pf" aria-label="Mijn profiel"><span class="mini'+rg(p)+'">'+avh(p)+'</span><i class="nbd adm" id="adcnt" hidden></i></button></div></div>'
++'<div class="small" id="ao" style="margin:0 2px 4px"></div><div id="str"></div><div id="ins"></div><input type="text" id="sq" placeholder="Zoek leden…" maxlength="20" autocapitalize="none" autocomplete="off" style="margin:6px 0 10px" hidden><div id="sr"></div><div id="rl" class="small c">Laden…</div>';
+$("#pf").onclick=function(){profile(p)};$("#blb").onclick=function(){inbox(p)};paintBell();$("#dmb").onclick=function(){dmList(p)};paint();installHint();pushHint();adminBadge();loadStories(p);
 $("#sqb").onclick=function(){var q=$("#sq");q.hidden=!q.hidden;if(!q.hidden)q.focus();else{q.value="";$("#sr").innerHTML=""}};
 var st=null,qn=0;
 $("#sq").oninput=function(){this.value=this.value.toLowerCase().replace(/[^a-z0-9._]/g,"").slice(0,20);var q=this.value;clearTimeout(st);var box=$("#sr");
@@ -697,7 +923,7 @@ document.querySelectorAll(".room[data-i],.xr[data-i]").forEach(function(b){b.onc
 function avRender(){var el=document.getElementById("avc");if(!el)return;var r=g.data[av],op=isOpen(r),n=amsNow(),u=r.opens?untilOpen(r):null;
 var today=(!r.days||!r.days.length||r.days.indexOf(n.d)>-1)&&r.opens&&n.m<mins(r.opens);
 var lab=op?"Nu live":(today?"Vanavond":(r.days&&r.days.length===1?DAYN[r.days[0]]:"Binnenkort"))+" · live";
-el.innerHTML='<div class="avf'+(op?' on':'')+'"><div class="avl"><span class="pd"></span>'+esc(lab)+'</div><div class="avr"><div style="min-width:0"><div class="avt">'+esc(r.name)+'</div><div class="small">'+(r.opens?hh(r.opens)+' – '+hh(r.closes)+' · ':'')+(op?'nu bezig <span class="cnt" id="c-avond" style="display:inline;margin:0;padding:0"></span>':(u!=null?'begint over <b style="color:var(--ink)">'+fmtUntil(u)+'</b>':''))+'</div></div>'+(op?'<button class="avb" id="avg">Ga naar binnen</button>':'')+'</div></div>';
+el.innerHTML='<div class="avf'+(op?' on':'')+'"><div class="avl"><span class="pd"></span>'+esc(lab)+'</div><div class="avr"><div style="min-width:0"><div class="avt">'+esc(r.name)+'</div>'+(r.topic?'<div class="avq">“'+esc(r.topic)+'”</div>':'')+'<div class="small">'+(r.opens?hh(r.opens)+' – '+hh(r.closes)+' · ':'')+(op?'nu bezig <span class="cnt" id="c-avond" style="display:inline;margin:0;padding:0"></span>':(u!=null?'begint over <b style="color:var(--ink)">'+fmtUntil(u)+'</b>':''))+'</div></div>'+(op?'<button class="avb" id="avg">Ga naar binnen</button>':'')+'</div></div>';
 if(op)$("#avg").onclick=function(){room(r,p)};paint();paintBadges()}
 if(av!==null){avRender();clearInterval(avT);avT=setInterval(function(){if(!document.getElementById("avc")){clearInterval(avT);return}avRender()},30000)}
 paint();paintBadges()}
@@ -705,12 +931,19 @@ paint();paintBadges()}
 async function room(r,p){
 leave();
 var ok=can(r,p);
-app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug naar chatrooms" style="font-size:20px;padding:6px 12px 6px 0">←</button><div class="t"><i>'+esc(r.name)+'</i><span class="small" id="pc"></span></div><span class="sp"></span></div>'
-+(ok?(r.slug==="avond"?'<div class="small c" style="margin:-6px 0 10px">Wat hier gebeurt, blijft hier. Berichten verdwijnen morgenochtend.</div>':'')+'<div class="card" style="padding:0;position:relative"><div id="msgs"></div><button class="nb" id="nb" hidden>↓ Nieuwe berichten</button></div><div style="position:relative"><div class="sug" id="sug" hidden></div><div class="pill"><input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div></div><div id="msg"></div>'
+app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug naar chatrooms" style="font-size:20px;padding:6px 12px 6px 0">←</button><div class="t"><i>'+esc(r.name)+'</i><span class="small" id="pc"></span></div>'+(ok?'<button class="ib off" id="rbl" aria-label="Meldingen voor deze kamer"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg></button>':'<span class="sp"></span>')+'</div>'
++(ok?(r.slug==="avond"?(r.topic?'<div class="avtop"><span>Onderwerp van vanavond</span><b>'+esc(r.topic)+'</b></div>':'')+'<div class="small c" style="margin:-6px 0 4px">Wat hier gebeurt, blijft hier. Berichten verdwijnen morgenochtend.</div><div class="c" id="vgx" style="margin:-6px 0 10px"></div>':'<div class="small c" style="margin:-6px 0 10px">Berichten verdwijnen na 24 uur.</div>')+'<div class="card" style="padding:0;position:relative"><div id="msgs"></div><button class="nb" id="nb" hidden>↓ Nieuwe berichten</button></div><div style="position:relative"><div class="sug" id="sug" hidden></div><div class="rbar" id="rbar" hidden></div><div class="pill"><input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div></div><div id="msg"></div>'
 :'<div class="card c"><div style="font-size:30px">🔒</div><p><b>'+esc(r.name)+'</b></p><p class="small">'+esc(need(r,p))+'</p></div>');
 $("#bk").onclick=function(){home(p)};
 if(!ok)return;
-var box=$("#msgs"),seen={},SEL="id,body,created_at,user_id,profiles(username,verification,avatar_url,plan)";
+var box=$("#msgs"),seen={},byId={},SEL0="id,body,created_at,user_id,profiles(username,verification,avatar_url,plan)",SEL=SEL0+",reply_to";
+var replyTo=null,rbar=$("#rbar");
+function setReply(m,pr){if(!m)return;replyTo={id:m.id,u:(pr||{}).username||"?"};rbar.innerHTML='<div class="tx2"><b>Antwoord op @'+esc(replyTo.u)+'</b><span>'+esc(String(m.body).slice(0,80))+'</span></div><button aria-label="Annuleren">×</button>';rbar.hidden=false;rbar.querySelector("button").onclick=clearReply;$("#tx").focus()}
+function clearReply(){replyTo=null;rbar.hidden=true;rbar.innerHTML=""}
+function quoteEl(m){var q=document.createElement("div");q.className="q";var o=byId[m.reply_to];
+function fill(om,opr){q.innerHTML='<b>@'+esc((opr||{}).username||"?")+'</b>'+esc(String(om.body||"").slice(0,90))}
+if(o)fill(o.m,o.pr);else{q.innerHTML='<b>…</b>';sb.from("messages").select("body,profiles(username)").eq("id",m.reply_to).maybeSingle().then(function(x){if(x.data)fill(x.data,x.data.profiles);else q.innerHTML='<i>Bericht niet meer beschikbaar</i>'})}
+q.onclick=function(e){e.stopPropagation();var t=byId[m.reply_to];if(t&&t.el&&box.contains(t.el)){t.el.scrollIntoView({block:"center",behavior:"smooth"});t.el.classList.remove("flash");void t.el.offsetWidth;t.el.classList.add("flash")}};return q}
 var PAL=["#7fb6a4","#8fa8d6","#b59bd6","#d9807a","#a8c27a","#7fc0cf","#9aa0b8","#c4a1a1"];
 function colOf(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
 var TF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",hour:"2-digit",minute:"2-digit"});
@@ -723,21 +956,22 @@ box.onscroll=function(){if(near())nb.hidden=true};
 nb.onclick=function(){box.scrollTop=box.scrollHeight;nb.hidden=true};
 function add(m){if(!m||seen[m.id])return;seen[m.id]=1;
 var me=m.user_id===p.id,pr=m.profiles||{},v=pr.verification==="verified",col=colOf(m.user_id),was=near();
-if(pr.username)known[pr.username.toLowerCase()]=pr;
+if(pr.username)known[pr.username.toLowerCase()]=pr;byId[m.id]={m:m,pr:pr,el:null};
 var t=new Date(m.created_at).getTime(),g;
 var fresh=!lastG||!box.contains(lastG)||lastU!==m.user_id||(t-lastT)>300000;
 function prof(){member(m.user_id,p,function(){room(r,p)})}
 if(fresh){g=document.createElement("div");g.className="g"+(me?" me":"");g.dataset.uid=m.user_id;
 if(!me){var nm=document.createElement("div");nm.className="nm";nm.style.color=v?"var(--vg)":"color-mix(in srgb,"+col+" 72%,var(--ink))";
-nm.innerHTML='@'+esc(pr.username||"?")+(v?'<span class="ck">✓</span>':'');nm.onclick=prof;g.appendChild(nm)}
+nm.innerHTML='@'+esc(pr.username||"?")+(v?'<span class="ck">✓</span>':'');(function(gg){nm.onclick=function(){setReply(gg._m,gg._pr)}})(g);g.appendChild(nm)}
 box.appendChild(g);lastG=g;lastSlot=null}
 else{g=lastG;var pf=g.querySelector(".row.f");if(pf)pf.classList.remove("f");if(lastSlot)lastSlot.innerHTML="";var ot=g.querySelector(".tm2");if(ot)ot.remove()}
-var row=document.createElement("div");row.className="row f"+((!me&&meRe.test(m.body))?" ment":"");
+g._m=m;g._pr=pr;var rtm=m.reply_to&&byId[m.reply_to]&&byId[m.reply_to].m.user_id===p.id;
+var row=document.createElement("div");row.className="row f"+((!me&&(meRe.test(m.body)||rtm))?" ment":"");
 var slot=null;
 if(!me){slot=document.createElement("span");slot.className="slot";slot.innerHTML='<span class="av2'+rg(pr)+'" style="--c:'+col+'">'+avh(pr)+'</span>';slot.onclick=prof;row.appendChild(slot)}
-var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+fmt(m.body)+'</div>';row.appendChild(c);
+var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+fmt(m.body)+'</div>';if(m.reply_to)c.insertBefore(quoteEl(m),c.firstChild);if(!me)c.querySelector(".bb").onclick=function(){setReply(m,pr)};row.appendChild(c);
 if(!me){var fb=document.createElement("button");fb.className="fl";fb.textContent="⋯";fb.setAttribute("aria-label","Melden of blokkeren");fb.onclick=function(){menu(m,pr)};row.appendChild(fb)}
-g.appendChild(row);
+g.appendChild(row);byId[m.id].el=row;
 var tm=document.createElement("div");tm.className="tm2";tm.textContent=TF.format(new Date(t));g.appendChild(tm);
 lastSlot=slot;lastU=m.user_id;lastT=t;
 if(was||me){box.scrollTop=box.scrollHeight}else{nb.hidden=false}}
@@ -758,21 +992,32 @@ if(i.error&&i.error.code!=="23505"){o.innerHTML='<div class="sheet c"><b>Blokker
 box.querySelectorAll('[data-uid="'+m.user_id+'"]').forEach(function(e){e.remove()});
 o.innerHTML='<div class="sheet c"><b>@'+esc(pr.username||"?")+' is geblokkeerd.</b><p class="small">Je ziet geen berichten meer van dit lid. Je kunt dit terugdraaien via Instellingen.</p></div>';setTimeout(close,1900)}
 main();document.body.appendChild(o)}
-var mq=sb.from("messages").select(SEL).eq("room",r.slug);if(r.slug==="avond")mq=mq.gte("created_at",new Date(Date.now()-3*3600e3).toISOString());var g=await mq.order("created_at",{ascending:false}).limit(50);
+function lq(){var mq=sb.from("messages").select(SEL).eq("room",r.slug);if(r.slug==="avond")mq=mq.gte("created_at",new Date(Date.now()-3*3600e3).toISOString());return mq.order("created_at",{ascending:false}).limit(50)}
+var g=await lq();if(g.error&&SEL!==SEL0){SEL=SEL0;g=await lq()}
 if(g.data){g.data.reverse().forEach(add)}
 if(!box.children.length)box.innerHTML='<div class="small c" style="margin:auto">Nog geen berichten. Zeg als eerste hallo!</div>';
 chan=sb.channel("room-"+r.slug).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"room=eq."+r.slug},async function(e){
 var q=await sb.from("messages").select(SEL).eq("id",e.new.id).single();if(q.data){var f=box.querySelector(".small.c");if(f)box.innerHTML="";add(q.data)}}).subscribe();
 roomJoin=function(u){var f=box.querySelector(".small.c");if(f)box.innerHTML="";var was=near(),d=document.createElement("div");d.className="joinl";d.innerHTML='<span>@'+esc(u)+'</span> is net binnen';box.appendChild(d);lastG=null;if(was)box.scrollTop=box.scrollHeight};
-setRoom(r.slug);paint();if(r.slug==="avond")sb.rpc("avond_inchecken").then(function(){});
-if(unread[r.slug]){unread[r.slug]=0;sb.from("notifications").update({read:true}).eq("room",r.slug).eq("read",false).then(function(){})}
+setRoom(r.slug);paint();if(r.slug==="avond"){fillGast(p.id,true);sb.rpc("avond_inchecken").then(function(){fillGast(p.id,true)})}
+if(unread[r.slug]){unread[r.slug]=0;sb.from("notifications").update({read:true,seen:true}).eq("room",r.slug).eq("read",false).then(refreshBell)}
+var rbl=$("#rbl"),rOn=false;
+function rPaint(){rbl.className="ib "+(rOn?"on":"off");rbl.setAttribute("aria-pressed",rOn?"true":"false")}
+sb.from("kamer_meldingen").select("room").eq("room",r.slug).then(function(x){rOn=!!(x.data&&x.data.length);rPaint()});
+rbl.onclick=async function(){rbl.disabled=true;
+var e=rOn?await sb.from("kamer_meldingen").delete().eq("room",r.slug):await sb.from("kamer_meldingen").insert({room:r.slug});
+rbl.disabled=false;if(e.error&&e.error.code!=="23505"){say("Dat lukt nu niet.");return}
+rOn=!rOn;rPaint();
+if(!rOn){say("Meldingen voor "+r.name+" staan uit.",true);return}
+var ex="";if(isApp()&&pushOk()){var pr=await enablePush(false);if(pr!=="aan")ex=" "+pushMsg(pr)}else ex=" Op je telefoon krijg je ze als je Auré opent via het icoon op je beginscherm.";
+say("Je krijgt een melding bij nieuwe berichten in "+r.name+", hooguit één keer per 10 minuten."+ex,true)};
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
-var i=await sb.from("messages").insert({room:r.slug,body:t}).select(SEL).single();
+var nr={room:r.slug,body:t};if(replyTo)nr.reply_to=replyTo.id;var i=await sb.from("messages").insert(nr).select(SEL).single();
 $("#sd").disabled=false;
 if(i.error){say("Versturen lukt niet.");return}
-$("#tx").value="";if(typeof hideSug==="function")hideSug();var f=box.querySelector(".small.c");if(f)box.innerHTML="";add(i.data);$("#tx").focus()}
+$("#tx").value="";clearReply();if(typeof hideSug==="function")hideSug();var f=box.querySelector(".small.c");if(f)box.innerHTML="";add(i.data);$("#tx").focus()}
 $("#sd").onclick=send;
-sb.from("follows").select("followed,profiles!followed(username,verification,avatar_url,plan)").eq("follower",p.id).eq("status","accepted").then(function(x){fol=(x.data||[]).map(function(y){return y.profiles}).filter(Boolean)});
+sb.from("follows").select("followed,profiles!followed(username,verification,avatar_url,plan)").then(function(x){fol=(x.data||[]).map(function(y){return y.profiles}).filter(Boolean)});
 var sug=$("#sug"),tx=$("#tx"),cur=[],sq=0;
 function hideSug(){sug.hidden=true;sug.innerHTML="";cur=[]}
 function tok(){var v=tx.value,c=tx.selectionStart==null?v.length:tx.selectionStart,m=/(^|\s)@([A-Za-z0-9._]{0,20})$/.exec(v.slice(0,c));return m?{q:m[2].toLowerCase(),start:c-m[2].length-1,end:c}:null}
@@ -792,7 +1037,7 @@ var g=await sb.from("profiles").select("username,verification,avatar_url,plan").
 if(n!==sq||!tok())return;showSug(match(t.q,g.data||[]))}};
 tx.onblur=function(){setTimeout(hideSug,200)};
 tx.onkeydown=function(e){
-if(e.key==="Escape"){hideSug();return}
+if(e.key==="Escape"){if(!sug.hidden)hideSug();else clearReply();return}
 if(e.key==="Enter"){if(!sug.hidden&&cur.length){e.preventDefault();pick(cur[0]);return}send()}}}
 
 var WACHTLIJST=false;
@@ -822,11 +1067,10 @@ function enter(p){var k="aure_welkom_"+p.id,seen=false;try{seen=!!localStorage.g
 async function welcome(p){
 var av=null;try{var a=await sb.from("rooms").select("opens,closes,days").eq("slug","avond").maybeSingle();av=a.data}catch(e){}
 var when=av&&av.opens?((av.days&&av.days.length?"Elke "+av.days.map(function(d){return DAYN[d]}).join(" en ")+" ":"Elke avond ")+"om "+hh(av.opens)):"Op een vaste avond";
-var du=av&&av.opens&&av.closes?Math.round(((mins(av.closes)-mins(av.opens)+1440)%1440)/60):1,dur=["","Eén uur","Twee uur","Drie uur","Vier uur"][du]||du+" uur";
 var S=[
 {i:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',t:"Welkom bij Auré, @"+p.username,b:"Auré is een community voor 18+. Geen eindeloze feed, maar echte gesprekken met mensen uit heel Nederland."},
 {i:'<path d="M4 5h16v11H9l-5 4z"/>',t:"Kies een kamer",b:"Elke kamer heeft een eigen sfeer: je regio, een thema of een exclusieve lounge. Noem iemand met @naam. Zie je iets wat niet kan? Tik op ⋯ naast een bericht om te melden of te blokkeren."},
-{i:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',t:"De Avond",b:when+" komt iedereen samen in één kamer, met een host en een thema. "+dur+", iedereen tegelijk. Wat daar gebeurt, blijft daar."}];
+{i:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',t:"De Avond",b:when+" komt iedereen samen in één kamer, met een host en een thema. Twee uur, iedereen tegelijk. Wat daar gebeurt, blijft daar."}];
 var n=0;
 function draw(){var x=S[n],last=n===S.length-1;
 app.innerHTML='<div class="hero" style="padding-bottom:8px"><div class="orb"></div><div class="wm" style="font-size:34px">Auré</div><div class="gl"></div><div class="tg">The community</div></div>'
