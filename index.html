@@ -273,6 +273,14 @@ button.tier{cursor:pointer}
 .t3{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 12px}.t3 span{color:var(--line)}
 .t3 button{border:0;background:none;color:var(--mut);font:italic 15px Georgia,serif;padding:4px 2px;cursor:pointer}.t3 button.on{color:var(--vg)}
 .glassl{border-color:rgba(201,169,110,.3)}
+.svu{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;font:inherit;padding:0;cursor:pointer}
+.svrep{display:flex;align-items:center;gap:8px;flex:1}
+.svrep input{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:99px;color:#fff;font:inherit;font-size:14px;padding:10px 14px;outline:0}
+.svrep input::placeholder{color:rgba(255,255,255,.6)}
+.svlk{flex:none;width:42px;height:42px;border:0;background:none;color:#fff;font-size:24px;cursor:pointer;line-height:1}.svlk.on{color:#e0566a}
+.svmr{flex:none;background:none;border:0;color:rgba(255,255,255,.7);font-size:20px;width:36px;height:42px;cursor:pointer}
+.typ{display:block;font:italic 12px system-ui,sans-serif;color:var(--vg);min-height:15px}
+.wi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.wi+.wi{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -660,40 +668,61 @@ var groups=[];if(by[p.id])groups.push({u:p,s:by[p.id]});others.forEach(function(
 el=document.getElementById("str");if(!el)return;
 function bub(u,cls,i,lab){return '<button class="sb'+cls+'" data-g="'+i+'"><span class="sa"><span>'+avh(u)+'</span></span><span class="nm2">'+esc(lab)+'</span></button>'}
 var h='<div class="srow"><button class="sb'+(by[p.id]?'':'')+'" id="sme"><span class="sa"><span>'+avh(p)+'</span></span><span class="nm2">Jouw story</span><span class="plus" id="sadd">+</span></button>';
-groups.forEach(function(g,i){if(g.u.id!==p.id)h+=bub(g.u,unseen(g.u.id)?" new":"",i,"@"+g.u.username)});
+groups.forEach(function(g,i){if(g.u.id!==p.id)h+=bub(g.u,unseen(g.u.id)?" new":"",i,g.u.username)});
 el.innerHTML=h+'</div>';
 var meB=$("#sme");if(by[p.id])meB.querySelector(".sa").style.background="linear-gradient(135deg,#f3e2bb,#c9a96e 50%,#9c7545)";
 meB.onclick=function(e){if(e.target.id==="sadd"||!by[p.id]){addStory(p,function(){loadStories(p)});return}storyViewer(p,groups,0,vs,function(){loadStories(p)})};
 el.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){storyViewer(p,groups,+b.dataset.g,vs,function(){loadStories(p)})}})}
 function storyViewer(p,groups,gi,vs,done){
 var o=document.createElement("div");o.className="sv";document.body.appendChild(o);
-var si=0,timer=null,vid=null,live=true;
-function stop(){clearTimeout(timer);if(vid){try{vid.pause()}catch(e){}vid=null}}
+var si=0,timer=null,vid=null,live=true,tLeft=0,tStart=0,paused=false,held=false,holdT=null,skipClick=false;
+function stop(){clearTimeout(timer);paused=false;if(vid){try{vid.pause()}catch(e){}vid=null}}
+function curBar(){return o.querySelectorAll(".svb i b")[si]}
+function run(ms){tLeft=ms;tStart=Date.now();bar(ms);timer=setTimeout(next,ms)}
+function pauseS(){if(paused)return;paused=true;clearTimeout(timer);if(vid){try{vid.pause()}catch(e){}}else tLeft=Math.max(0,tLeft-(Date.now()-tStart));var b=curBar();if(b){var w=getComputedStyle(b).width;b.style.transition="none";b.style.width=w}}
+function resumeS(){if(!paused)return;paused=false;var b=curBar(),ms;
+if(vid){ms=Math.max(0,((vid.duration||0)-(vid.currentTime||0))*1000);vid.play().catch(function(){})}else{ms=tLeft;tStart=Date.now();timer=setTimeout(next,ms)}
+if(b){void b.offsetWidth;b.style.transition="width "+ms+"ms linear";b.style.width="100%"}}
 function close(){live=false;stop();o.remove();if(done)done()}
 function next(){si++;show()}
 function bar(ms){var b=o.querySelectorAll(".svb i b")[si];if(!b)return;b.style.transition="none";b.style.width="0";void b.offsetWidth;b.style.transition="width "+ms+"ms linear";b.style.width="100%"}
 function show(){stop();if(!live)return;var g=groups[gi];if(!g){close();return}if(si>=g.s.length){gi++;si=0;show();return}if(si<0)si=0;
 var x=g.s[si],mine=g.u.id===p.id;
-o.innerHTML='<div class="svb">'+g.s.map(function(_,i){return '<i><b style="width:'+(i<si?100:0)+'%"></b></i>'}).join("")+'</div><div class="svh"><span class="mini'+rg(g.u)+'">'+avh(g.u)+'</span><b>@'+esc(g.u.username)+'</b><span class="small">'+esc(ago(x.created_at))+'</span><button class="svx" aria-label="Sluiten">✕</button></div><div class="svm"><div class="small" style="color:#aaa">Laden…</div></div><div class="svl"></div><div class="svr"></div><div class="svf">'+(mine?'<button class="svbtn" id="svv">Bekeken door …</button><button class="svbtn" id="svd">Verwijderen</button>':'<button class="svbtn" id="svs" hidden>Geluid aan</button><button class="svbtn" id="svm">Melden</button>')+'</div>';
+o.innerHTML='<div class="svb">'+g.s.map(function(_,i){return '<i><b style="width:'+(i<si?100:0)+'%"></b></i>'}).join("")+'</div><div class="svh"><button class="svu" id="svu"><span class="mini'+rg(g.u)+'">'+avh(g.u)+'</span><b>'+esc(g.u.username)+'</b></button><span class="small">'+esc(ago(x.created_at))+'</span><button class="svx" aria-label="Sluiten">✕</button></div><div class="svm"><div class="small" style="color:#aaa">Laden…</div></div><div class="svl"></div><div class="svr"></div><div class="svf">'+(mine?'<button class="svbtn" id="svv">Bekeken door …</button><button class="svbtn" id="svd">Verwijderen</button>':'<button class="svbtn" id="svs" hidden>Geluid aan</button><div class="svrep"><input id="svin" maxlength="300" placeholder="Reageer op '+esc(g.u.username)+'…" autocomplete="off"><button class="svlk" id="svlk" aria-label="Vind ik leuk">♡</button><button class="svmr" id="svm" aria-label="Melden">⋯</button></div>')+'</div>';
 o.querySelector(".svx").onclick=close;
-o.querySelector(".svl").onclick=function(){if(si>0)si--;else if(gi>0){gi--;si=0}show()};
-o.querySelector(".svr").onclick=next;
+o.querySelector(".svl").onclick=function(){if(skipClick){skipClick=false;return}if(si>0)si--;else if(gi>0){gi--;si=0}show()};
+o.querySelector(".svr").onclick=function(){if(skipClick){skipClick=false;return}next()};
+[".svl",".svr",".svm"].forEach(function(c){var el=o.querySelector(c);if(!el)return;el.style.webkitUserSelect="none";el.style.userSelect="none";el.style.webkitTouchCallout="none";
+el.onpointerdown=function(){clearTimeout(holdT);holdT=setTimeout(function(){held=true;pauseS()},200)};
+el.onpointerup=el.onpointercancel=el.onpointerleave=function(){clearTimeout(holdT);if(held){held=false;skipClick=true;resumeS();setTimeout(function(){skipClick=false},350)}};
+el.oncontextmenu=function(e){e.preventDefault()}});
+if(!mine)o.querySelector("#svu").onclick=function(){live=false;stop();o.remove();member(g.u.id,p,function(){home(p)})};
 if(!mine&&!vs[x.id]){vs[x.id]=1;sb.from("story_views").insert({story_id:x.id}).then(function(){})}
-if(mine){sb.rpc("story_aantallen").then(function(r){var b=o.querySelector("#svv");if(!b)return;var n=0;(r.data||[]).forEach(function(y){if(y.story_id===x.id)n=y.aantal});b.textContent="Bekeken door "+n});
+if(mine){Promise.all([sb.rpc("story_aantallen"),sb.rpc("story_likers",{p_story:String(x.id)})]).then(function(rs){var b=o.querySelector("#svv");if(!b)return;var n=0;(rs[0].data||[]).forEach(function(y){if(y.story_id===x.id)n=y.aantal});var lk=(rs[1].data||[]).length;b.textContent="Bekeken door "+n+(lk?" · ♥ "+lk:"")});
 o.querySelector("#svv").onclick=function(){stop();kijkers(x,show)};
 o.querySelector("#svd").onclick=async function(){stop();if(!confirm("Deze story verwijderen?")){show();return}
 await sb.from("stories").delete().eq("id",x.id);sb.storage.from("media").remove([x.path]);g.s.splice(si,1);if(!g.s.length){groups.splice(gi,1);si=0}show()}}
-else o.querySelector("#svm").onclick=function(){stop();reportStory(g.u,x,show)};
+else{o.querySelector("#svm").onclick=function(){stop();reportStory(g.u,x,show)};
+var lkB=o.querySelector("#svlk"),liked=false;
+sb.from("story_likes").select("story_id").eq("story_id",x.id).eq("user_id",p.id).then(function(r){if(r.data&&r.data.length){liked=true;lkB.textContent="♥";lkB.classList.add("on")}});
+lkB.onclick=async function(){liked=!liked;lkB.textContent=liked?"♥":"♡";lkB.classList.toggle("on",liked);
+var q=liked?await sb.from("story_likes").insert({story_id:x.id}):await sb.from("story_likes").delete().eq("story_id",x.id).eq("user_id",p.id);
+if(q.error&&q.error.code!=="23505"){liked=!liked;lkB.textContent=liked?"♥":"♡";lkB.classList.toggle("on",liked);toast("Dat lukt nu niet.")}};
+var inp=o.querySelector("#svin");inp.onfocus=function(){pauseS()};inp.onblur=function(){setTimeout(resumeS,150)};
+inp.onkeydown=async function(e){if(e.key!=="Enter")return;e.preventDefault();var t=inp.value.trim();if(!t)return;inp.disabled=true;
+var q=await sb.rpc("story_reageer",{p_story:String(x.id),p_tekst:t});inp.disabled=false;
+if(q.error||!q.data||!q.data.ok){toast(q.data&&q.data.reden==="geblokkeerd"?"Reageren kan niet.":"Reageren lukt nu niet.");return}
+inp.value="";inp.blur();toast("✓ Je reactie is verstuurd als privébericht")}}
 surl(x.path).then(function(u){if(!live||groups[gi]!==g||g.s[si]!==x)return;var m=o.querySelector(".svm");if(!u){m.innerHTML='<div class="small" style="color:#aaa">Laden lukt niet.</div>';timer=setTimeout(next,2500);return}
 if(x.kind==="video"){m.innerHTML='<video playsinline autoplay disablepictureinpicture controlslist="nodownload noplaybackrate nofullscreen" preload="auto"></video>';var v=m.querySelector("video");vid=v;
 v.onended=next;v.onloadedmetadata=function(){bar((v.duration||10)*1000)};v.src=u;
 v.play().catch(function(){v.muted=true;v.play().catch(function(){});var sb2=o.querySelector("#svs");if(sb2){sb2.hidden=false;sb2.onclick=function(){v.muted=false;sb2.hidden=true}}})}
-else{m.innerHTML='<img alt="">';var im=m.querySelector("img");im.onload=function(){bar(5000);timer=setTimeout(next,5000)};im.src=u}})}
+else{m.innerHTML='<img alt="" draggable="false">';var im=m.querySelector("img");im.onload=function(){if(!live||groups[gi]!==g||g.s[si]!==x)return;run(5000);if(paused){paused=false;pauseS()}};im.src=u}})}
 show()}
 async function kijkers(x,back){var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="sheet" style="max-height:70vh;overflow:auto"><b>Bekeken door</b><div id="kl" class="small" style="margin-top:8px">Laden…</div><button class="btn ghost" id="kc">Sluiten</button></div>';document.body.appendChild(o);
 function close(){o.remove();back()}o.querySelector("#kc").onclick=close;o.onclick=function(e){if(e.target===o)close()};
-var r=await sb.rpc("story_kijkers",{p_story:x.id}),L=r.data||[],box=o.querySelector("#kl");
-box.innerHTML=r.error?"Laden lukt niet.":(!L.length?"Nog niemand heeft je story bekeken.":L.map(function(u){return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;font-size:14px;color:var(--ink)"><span class="mini'+rg(u)+'">'+avh(u)+'</span><b>@'+esc(u.username)+'</b><span class="small" style="margin-left:auto">'+esc(ago(u.viewed_at))+' geleden</span></div>'}).join(""))}
+var r=await sb.rpc("story_kijkers",{p_story:x.id}),L=r.data||[],box=o.querySelector("#kl");var lr=await sb.rpc("story_likers",{p_story:String(x.id)}),LK={};(lr.data||[]).forEach(function(n){LK[n]=1});
+box.innerHTML=r.error?"Laden lukt niet.":(!L.length?"Nog niemand heeft je story bekeken.":L.map(function(u){return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;font-size:14px;color:var(--ink)"><span class="mini'+rg(u)+'">'+avh(u)+'</span><b>@'+esc(u.username)+'</b>'+(LK[u.username]?'<span style="color:#e0566a;margin-left:6px">♥</span>':'')+'<span class="small" style="margin-left:auto">'+esc(ago(u.viewed_at))+' geleden</span></div>'}).join(""))}
 function reportStory(u,x,back){var R=[["spam","Spam of reclame"],["intimidatie","Intimidatie of pesten"],["seksueel","Seksuele of ongewenste inhoud"],["minderjarig","Lijkt minderjarig"],["anders","Anders"]];
 var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="sheet"><b>Waarom meld je deze story?</b>'+R.map(function(r){return '<button class="btn ghost" data-r="'+r[0]+'">'+r[1]+'</button>'}).join("")+'<button class="back" id="rc" style="width:100%;margin-top:6px">Annuleren</button></div>';document.body.appendChild(o);
 o.querySelector("#rc").onclick=function(){o.remove();back()};
@@ -897,7 +926,7 @@ o.remove();klaar(gid||q.data)}}
 function grNieuw(p){grKies(p,"Nieuwe privé groep",null,function(id){grChat(p,id,function(){dmList(p)})})}
 async function grChat(p,gid,back){
 leave();setRoom(null);curGr=gid;
-app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug" style="font-size:20px;padding:6px 12px 6px 0">←</button><button class="back t" id="grh" style="padding:0;color:var(--ink);font-weight:400"><i id="grnaam">Privé groep</i><span class="small" id="grsub" style="display:block"></span></button><span class="sp"></span></div><div class="card" style="padding:0;position:relative"><div id="grm" style="display:flex;flex-direction:column;padding:12px;min-height:240px;max-height:55vh;overflow-y:auto"></div></div><div class="pill">'+(master(p)?'<button class="mic" id="mic" aria-label="Voice memo opnemen"><svg viewBox="0 0 24 24" width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button><button class="rcx" id="rcx" aria-label="Opname annuleren" hidden>✕</button><span class="recl" id="recl" hidden>● <b id="rt">0:00</b> Opnemen…</span>':'')+'<input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div><div id="msg"></div>';
+app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug" style="font-size:20px;padding:6px 12px 6px 0">←</button><button class="back t" id="grh" style="padding:0;color:var(--ink);font-weight:400"><i id="grnaam">Privé groep</i><span class="small" id="grsub" style="display:block"></span><span class="typ" id="typ"></span></button><span class="sp"></span></div><div class="card" style="padding:0;position:relative"><div id="grm" style="display:flex;flex-direction:column;padding:12px;min-height:240px;max-height:55vh;overflow-y:auto"></div></div><div class="pill">'+(master(p)?'<button class="mic" id="mic" aria-label="Voice memo opnemen"><svg viewBox="0 0 24 24" width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button><button class="rcx" id="rcx" aria-label="Opname annuleren" hidden>✕</button><span class="recl" id="recl" hidden>● <b id="rt">0:00</b> Opnemen…</span>':'')+'<input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div><div id="msg"></div>';
 $("#bk").onclick=function(){if(rec){cancelRec=true;rec.stop()}curGr=null;back()};
 var box=$("#grm"),seen={},info=null,pm={},TF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",hour:"2-digit",minute:"2-digit"}),lastU=null;
 var PAL=["#7fb6a4","#8fa8d6","#b59bd6","#d9807a","#a8c27a","#7fc0cf","#9aa0b8","#c4a1a1"];
@@ -936,7 +965,9 @@ if(!box.children.length)box.innerHTML='<div class="small c" style="margin:auto">
 function gelezen(){sb.rpc("groep_gelezen",{p_groep:gid}).then(function(){unread.groep=0;paintBadges()})}
 gelezen();
 grChan=sb.channel("groep-"+gid).on("postgres_changes",{event:"INSERT",schema:"public",table:"groep_berichten",filter:"groep_id=eq."+gid},async function(e){
-if(!pm[e.new.user_id])await loadInfo();add(e.new);gelezen()}).subscribe();
+if(!pm[e.new.user_id])await loadInfo();add(e.new);gelezen();typShow("")}).subscribe();
+typChan=sb.channel("typ-g"+gid);typChan.on("broadcast",{event:"t"},function(e){if(e.payload&&e.payload.u!==p.id&&pm[e.payload.u])typShow("@"+pm[e.payload.u].username+" is aan het typen…")}).subscribe();
+$("#tx").addEventListener("input",function(){typSend({u:p.id})});
 $("#grh").onclick=function(){var o=document.createElement("div");o.className="ov";o.onclick=function(e){if(e.target===o)o.remove()};
 o.innerHTML='<div class="sheet" style="max-height:80vh;overflow:auto"><b style="font:italic 400 19px Georgia,serif">'+esc(info.naam)+'</b><div class="small">'+(info.leden||[]).length+' van maximaal 8 leden</div>'
 +(info.leden||[]).map(function(u,i){return '<button class="back grk" data-u="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span style="flex:1;text-align:left">@'+esc(u.username)+(u.id===p.id?' (jij)':'')+'</span>'+(u.maker?'<span class="small">maker</span>':'')+'</button>'}).join("")
@@ -1046,7 +1077,7 @@ box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var it
 async function dmChat(p,u,back){
 leave();setRoom(null);curDm=u.id;
 var v=u.verification==="verified";
-app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug" style="font-size:20px;padding:6px 12px 6px 0">←</button><div class="t"><i>@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</i></div><span class="sp"></span></div><div class="card" style="padding:0;position:relative"><div id="dmm" style="display:flex;flex-direction:column;gap:6px;padding:12px;min-height:240px;max-height:55vh;overflow-y:auto"></div></div><div class="pill">'+(master(p)?'<button class="mic" id="mic" aria-label="Voice memo opnemen"><svg viewBox="0 0 24 24" width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button><button class="rcx" id="rcx" aria-label="Opname annuleren" hidden>✕</button><span class="recl" id="recl" hidden>● <b id="rt">0:00</b> Opnemen…</span>':'')+'<input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div><div id="msg"></div>';
+app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span class="logo"></span>Auré</div><div class="hd"><button class="back" id="bk" aria-label="Terug" style="font-size:20px;padding:6px 12px 6px 0">←</button><div class="t"><i>@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</i><span class="typ" id="typ"></span></div><span class="sp"></span></div><div class="card" style="padding:0;position:relative"><div id="dmm" style="display:flex;flex-direction:column;gap:6px;padding:12px;min-height:240px;max-height:55vh;overflow-y:auto"></div></div><div class="pill">'+(master(p)?'<button class="mic" id="mic" aria-label="Voice memo opnemen"><svg viewBox="0 0 24 24" width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg></button><button class="rcx" id="rcx" aria-label="Opname annuleren" hidden>✕</button><span class="recl" id="recl" hidden>● <b id="rt">0:00</b> Opnemen…</span>':'')+'<input type="text" id="tx" maxlength="500" placeholder="Schrijf een bericht…" autocomplete="off"><button id="sd" aria-label="Versturen">↑</button></div><div id="msg"></div>';
 $("#bk").onclick=back;
 var box=$("#dmm"),seen={},TF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",hour:"2-digit",minute:"2-digit"});
 var DSEL0="id,sender,recipient,body,created_at",DSEL=DSEL0+",audio_path";
@@ -1094,7 +1125,9 @@ if(g.data)g.data.reverse().forEach(add);
 if(!box.children.length)box.innerHTML='<div class="small c" style="margin:auto">Nog geen berichten. Zeg hallo!</div>';
 markRead();
 dchan=sb.channel("dm-"+p.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"dms",filter:"recipient=eq."+p.id},function(e){
-if(e.new.sender!==u.id)return;add(e.new);markRead()}).subscribe();
+if(e.new.sender!==u.id)return;add(e.new);markRead();typShow("")}).subscribe();
+typChan=sb.channel("typ-"+[p.id,u.id].sort().join("_"));typChan.on("broadcast",{event:"t"},function(e){if(e.payload&&e.payload.u===u.id)typShow("aan het typen…")}).subscribe();
+$("#tx").addEventListener("input",function(){typSend({u:p.id})});
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
 var i=await sb.from("dms").insert({recipient:u.id,body:t}).select(DSEL).single();
 $("#sd").disabled=false;
@@ -1146,8 +1179,19 @@ function startPresence(p){if(appChan)return;
 meName=p.username;meId=p.id;sb.from("blocks").select("blocked").then(function(q){(q.data||[]).forEach(function(b){blk[b.blocked]=1})});
 appChan=sb.channel("presence-app",{config:{presence:{key:p.id}}});
 appChan.on("presence",{event:"sync"},function(){presSynced=true;paint()}).subscribe(async function(st){if(st==="SUBSCRIBED"){appSub=true;await appChan.track({room:curRoom,u:meName})}})}
-var dchan=null,curDm=null;
-function leave(){roomJoin=null;bgStop();curGr=null;if(grChan){sb.removeChannel(grChan);grChan=null}if(chan){sb.removeChannel(chan);chan=null}if(dchan){sb.removeChannel(dchan);dchan=null}curDm=null}
+var dchan=null,curDm=null,typChan=null,typT=null,lastTyp=0;
+function typStop(){clearTimeout(typT);if(typChan){sb.removeChannel(typChan);typChan=null}}
+function typShow(t){var e=document.getElementById("typ");if(!e)return;e.textContent=t;clearTimeout(typT);if(t)typT=setTimeout(function(){var e2=document.getElementById("typ");if(e2)e2.textContent=""},3500)}
+function typSend(pl){var n=Date.now();if(!typChan||n-lastTyp<2500)return;lastTyp=n;try{typChan.send({type:"broadcast",event:"t",payload:pl})}catch(e){}}
+function inRoom(){var st=appChan?appChan.presenceState():{},out=[];Object.keys(st).forEach(function(k){var ms=st[k],x=ms.length?ms[ms.length-1]:{};if(k!==meId&&curRoom&&x.room===curRoom&&x.u&&!blk[k])out.push({username:x.u,id:k})});return out}
+async function whoIn(p,r){var L=inRoom(),o=document.createElement("div");o.className="ov";o.onclick=function(e){if(e.target===o)o.remove()};
+o.innerHTML='<div class="sheet" style="max-height:75vh;overflow:auto"><b style="font:italic 400 19px Georgia,serif">Nu in '+esc(r.name)+'</b><div class="small">'+(L.length+1)+' online, jij meegerekend</div><div id="wil" style="margin-top:6px"><div class="small">Laden…</div></div><button class="back" id="wic" style="width:100%;margin-top:8px">Sluiten</button></div>';
+document.body.appendChild(o);o.querySelector("#wic").onclick=function(){o.remove()};
+var pm={};if(L.length){var q=await sb.from("profiles").select("id,username,avatar_url,plan,verification").in("id",L.map(function(x){return x.id}));(q.data||[]).forEach(function(u){pm[u.id]=u})}
+var box=o.querySelector("#wil");if(!box)return;
+box.innerHTML=L.length?L.map(function(x,i){var u=pm[x.id]||{username:x.username};return '<button class="wi" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><b style="font-weight:500">@'+esc(u.username)+'</b>'+(u.verification==="verified"?'<span class="ck">✓</span>':'')+'<span style="margin-left:auto" class="dot on">●</span></button>'}).join(""):'<div class="small" style="padding:10px 0">Er is nu verder niemand in deze kamer.</div>';
+box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){o.remove();member(L[+b.dataset.i].id,p,function(){room(r,p)})}})}
+function leave(){roomJoin=null;bgStop();typStop();curGr=null;if(grChan){sb.removeChannel(grChan);grChan=null}if(chan){sb.removeChannel(chan);chan=null}if(dchan){sb.removeChannel(dchan);dchan=null}curDm=null}
 function master(p){return p.verification==="verified"||p.plan==="diamond"}
 function planOk(r,p){
 if(master(p)||r.access==="free")return true;
@@ -1254,6 +1298,7 @@ app.innerHTML='<div class="brand" style="margin:10px 0 0;font-size:20px"><span c
 :'<div class="card c"><div style="font-size:30px">🔒</div><p><b>'+esc(r.name)+'</b></p><p class="small">'+esc(need(r,p))+'</p></div>');
 $("#bk").onclick=function(){home(p)};
 if(!ok)return;
+var pcE=$("#pc");if(pcE){pcE.style.cursor="pointer";pcE.onclick=function(){whoIn(p,r)}}
 var box=$("#msgs"),seen={},byId={},SEL0="id,body,created_at,user_id,profiles(username,verification,avatar_url,plan)",SEL=SEL0+",reply_to";
 var replyTo=null,rbar=$("#rbar");
 function setReply(m,pr){if(!m)return;replyTo={id:m.id,u:(pr||{}).username||"?"};rbar.innerHTML='<div class="tx2"><b>Antwoord op @'+esc(replyTo.u)+'</b><span>'+esc(String(m.body).slice(0,80))+'</span></div><button aria-label="Annuleren">×</button>';rbar.hidden=false;rbar.querySelector("button").onclick=clearReply;$("#tx").focus()}
@@ -1345,14 +1390,12 @@ sug.hidden=false;
 sug.innerHTML=list.map(function(u,i){return '<button type="button" class="sg" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><b>@'+esc(u.username)+'</b>'+(u.verification==="verified"?'<span class="ck">✓</span>':'')+(u.tag?'<span class="small">'+esc(u.tag)+'</span>':'')+'</button>'}).join("");
 sug.querySelectorAll(".sg").forEach(function(b){b.onpointerdown=function(e){e.preventDefault();pick(list[+b.dataset.i])}})}
 function match(q,extra){var out=[],seenN={};seenN[p.username.toLowerCase()]=1;
-function take(arr,tag){arr.forEach(function(u){var k=(u.username||"").toLowerCase();if(!k||seenN[k]||k.indexOf(q)<0)return;seenN[k]=1;out.push({username:u.username,verification:u.verification,avatar_url:u.avatar_url,plan:u.plan,tag:tag,pre:k.indexOf(q)===0?0:1})})}
-take(fol,"volg je");take(Object.keys(known).map(function(k){return known[k]}),"in deze kamer");if(extra)take(extra,"");
+function take(arr,tag){arr.forEach(function(u){var k=(u.username||"").toLowerCase();if(!k||seenN[k]||k.indexOf(q)!==0)return;seenN[k]=1;out.push({username:u.username,verification:u.verification,avatar_url:u.avatar_url,plan:u.plan,tag:tag,pre:k.indexOf(q)===0?0:1})})}
+take(fol,"volg je");take(Object.keys(known).map(function(k){return known[k]}),"in deze kamer");take(inRoom(),"in deze kamer");if(extra)take(extra,"");
 out.sort(function(a,b){return a.pre-b.pre});return out.slice(0,6)}
-tx.oninput=async function(){var t=tok();if(!t){hideSug();return}
+tx.oninput=async function(){var t=tok();if(!t||!t.q.length){hideSug();return}
 var l=match(t.q);showSug(l);
-if(t.q.length>=2&&l.length<6){var n=++sq;
-var g=await sb.from("profiles").select("username,verification,avatar_url,plan").ilike("username",t.q.replace(/_/g,"\\_")+"%").neq("id",p.id).limit(6);
-if(n!==sq||!tok())return;showSug(match(t.q,g.data||[]))}};
+};
 tx.onblur=function(){setTimeout(hideSug,200)};
 tx.onkeydown=function(e){
 if(e.key==="Escape"){if(!sug.hidden)hideSug();else clearReply();return}
