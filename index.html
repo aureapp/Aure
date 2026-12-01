@@ -300,7 +300,18 @@ body.lock .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 70px)}
 .svlock span{color:#8fb8d0}
 .t1 button{position:relative}.tdot{position:absolute;top:11px;right:-6px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px rgba(201,169,110,.8)}
 input,textarea,select{font-size:16px}
-.sv{height:100%;width:100%;max-width:100vw}.svm img,.svm video{max-width:100%;max-height:100%;object-fit:contain}
+.svm img,.svm video{max-width:100%;max-height:100%;object-fit:contain}
+.sv{display:block;padding:0}
+.sv .svm{position:absolute;inset:0;flex:none;display:block;background:#000}
+.sv .svm img,.sv .svm video{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+.sv .svm:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0) 20%,rgba(0,0,0,0) 72%,rgba(0,0,0,.6))}
+.sv .svm>.small{position:absolute;top:50%;left:0;right:0;text-align:center}
+.sv .svb{position:absolute;left:0;right:0;top:env(safe-area-inset-top);z-index:4}
+.sv .svh{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);z-index:4;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sv .svf{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:10px 14px calc(14px + env(safe-area-inset-bottom));min-height:0}
+.svf .svemo{position:absolute;left:14px;right:14px;bottom:calc(100% + 4px);width:auto;margin:0;padding:6px 8px;border-radius:99px;background:rgba(28,24,22,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);animation:fi .18s ease}
+.svf .svemo[hidden]{display:none}
+.sv .svf{justify-content:flex-start}.sv .svrep{min-width:0;width:100%;flex:1 1 100%;gap:4px}.sv .svrep .svmr,.sv .svrep .svlk{width:38px}
 </style>
 </head>
 <body>
@@ -687,7 +698,7 @@ var pm={};if(others.length){var pf=await sb.from("profiles").select("id,username
 var groups=[];if(by[p.id])groups.push({u:p,s:by[p.id]});others.forEach(function(u){if(pm[u])groups.push({u:pm[u],s:by[u]})});
 el=document.getElementById("str");if(!el)return;
 function bub(u,cls,i,lab){return '<button class="sb'+cls+'" data-g="'+i+'"><span class="sa"><span>'+avh(u)+'</span></span><span class="nm2">'+esc(lab)+'</span></button>'}
-var h='<div class="srow"><button class="sb'+(by[p.id]?'':'')+'" id="sme"><span class="sa"><span>'+avh(p)+'</span></span><span class="nm2">Jouw story</span><span class="plus" id="sadd">+</span></button>';
+var h='<div class="srow"><button class="sb'+(by[p.id]?'':'')+'" id="sme"><span class="sa"><span>'+avh(p)+'</span></span><span class="nm2">Jouw verhaal</span><span class="plus" id="sadd">+</span></button>';
 groups.forEach(function(g,i){if(g.u.id!==p.id)h+=bub(g.u,unseen(g.u.id)?" new":"",i,g.u.username)});
 el.innerHTML=h+'</div>';
 var meB=$("#sme");if(by[p.id])meB.querySelector(".sa").style.background="linear-gradient(135deg,#f3e2bb,#c9a96e 50%,#9c7545)";
@@ -725,9 +736,9 @@ function next(){si++;show()}
 function bar(ms){var b=o.querySelectorAll(".svb i b")[si];if(!b)return;b.style.transition="none";b.style.width="0";void b.offsetWidth;b.style.transition="width "+ms+"ms linear";b.style.width="100%"}
 function show(){stop();if(!live)return;var g=groups[gi];if(!g){close();return}if(si>=g.s.length){gi++;si=0;show();return}if(si<0)si=0;
 var x=g.s[si],mine=g.u.id===p.id;
-o.innerHTML='<div class="svb">'+g.s.map(function(_,i){return '<i><b style="width:'+(i<si?100:0)+'%"></b></i>'}).join("")+'</div><div class="svh"><button class="svu" id="svu"><span class="mini'+rg(g.u)+'">'+avh(g.u)+'</span><b>'+esc(g.u.username)+'</b></button><span class="small">'+esc(ago(x.created_at))+'</span></div><div class="svm"><div class="small" style="color:#aaa">Laden…</div></div><div class="svl"></div><div class="svr"></div><div class="svf">'+(mine?'<button class="svup" id="svv"><i>⌃</i><span id="svvt">Bekeken door …</span></button><button class="svmr" id="svd" aria-label="Verwijderen" style="position:absolute;right:12px;bottom:14px">⋯</button>':'<button class="svbtn" id="svs" hidden>Geluid aan</button><div class="svemo">'+["🔥","😍","😂","👏","❤️"].map(function(e){return '<button data-e="'+e+'">'+e+'</button>'}).join("")+'</div><div class="svrep">'+(master(p)?'<input id="svin" maxlength="300" placeholder="Stuur '+esc(g.u.username)+' een bericht…" autocomplete="off">':'<button class="svlock" id="svlock">Bericht sturen <span>· Diamond</span></button>')+'<button class="svlk" id="svlk" aria-label="Vind ik leuk">♡</button><button class="svmr" id="svm" aria-label="Melden">⋯</button></div>')+'</div>';
-o.querySelector(".svl").onclick=function(){if(skipClick){skipClick=false;return}if(si>0)si--;else if(gi>0){gi--;si=0}show()};
-o.querySelector(".svr").onclick=function(){if(skipClick){skipClick=false;return}next()};
+o.innerHTML='<div class="svb">'+g.s.map(function(_,i){return '<i><b style="width:'+(i<si?100:0)+'%"></b></i>'}).join("")+'</div><div class="svh"><button class="svu" id="svu"><span class="mini'+rg(g.u)+'">'+avh(g.u)+'</span><b>'+esc(g.u.username)+'</b></button><span class="small">'+esc(ago(x.created_at))+'</span></div><div class="svm"><div class="small" style="color:#aaa">Laden…</div></div><div class="svl"></div><div class="svr"></div><div class="svf">'+(mine?'<button class="svup" id="svv"><i>⌃</i><span id="svvt">Bekeken door …</span></button><button class="svmr" id="svd" aria-label="Verwijderen" style="position:absolute;right:12px;bottom:14px">⋯</button>':'<button class="svbtn" id="svs" hidden>Geluid aan</button><div class="svemo" id="svpop" hidden>'+["🔥","😍","😂","👏","❤️"].map(function(e){return '<button data-e="'+e+'">'+e+'</button>'}).join("")+'</div><div class="svrep">'+(master(p)?'<input id="svin" maxlength="300" placeholder="Stuur '+esc(g.u.username)+' een bericht…" autocomplete="off">':'<button class="svlock" id="svlock">Bericht sturen <span>· Diamond</span></button>')+'<button class="svmr" id="sve" aria-label="Reageer met een emoji" style="font-size:22px">☺︎</button><button class="svlk" id="svlk" aria-label="Vind ik leuk">♡</button><button class="svmr" id="svm" aria-label="Melden">⋯</button></div>')+'</div>';
+o.querySelector(".svl").onclick=function(){if(skipClick){skipClick=false;return}var pp=o.querySelector("#svpop");if(pp&&!pp.hidden){pp.hidden=true;resumeS();return}if(si>0)si--;else if(gi>0){gi--;si=0}show()};
+o.querySelector(".svr").onclick=function(){if(skipClick){skipClick=false;return}var pp=o.querySelector("#svpop");if(pp&&!pp.hidden){pp.hidden=true;resumeS();return}next()};
 [".svl",".svr",".svm"].forEach(function(c){var el=o.querySelector(c);if(!el)return;el.style.webkitUserSelect="none";el.style.userSelect="none";el.style.webkitTouchCallout="none";
 el.onpointerdown=function(){clearTimeout(holdT);holdT=setTimeout(function(){held=true;pauseS()},200)};
 el.onpointerup=el.onpointercancel=el.onpointerleave=function(){clearTimeout(holdT);if(held){held=false;skipClick=true;resumeS();setTimeout(function(){skipClick=false},350)}};
@@ -745,9 +756,11 @@ lkB.onclick=async function(){liked=!liked;lkB.textContent=liked?"♥":"♡";lkB.
 var q=liked?await sb.from("story_likes").insert({story_id:x.id}):await sb.from("story_likes").delete().eq("story_id",x.id).eq("user_id",p.id);
 if(q.error&&q.error.code!=="23505"){liked=!liked;lkB.textContent=liked?"♥":"♡";lkB.classList.toggle("on",liked);toast("Dat lukt nu niet.")}};
 o.querySelectorAll(".svemo [data-e]").forEach(function(eb){eb.onclick=async function(ev){ev.stopPropagation();var q=await sb.rpc("story_emoji",{p_story:String(x.id),p_emoji:eb.dataset.e});
-if(q.error||!q.data||!q.data.ok){toast("Reageren lukt nu niet.");return}o.querySelectorAll(".svemo button").forEach(function(z){z.classList.remove("on")});eb.classList.add("on");toast("Je reageerde "+eb.dataset.e)}});
+if(q.error||!q.data||!q.data.ok){toast("Reageren lukt nu niet.");return}o.querySelectorAll(".svemo button").forEach(function(z){z.classList.remove("on")});eb.classList.add("on");toast("Je reageerde "+eb.dataset.e);popHide()}});
+var pop=o.querySelector("#svpop");function popHide(){if(pop.hidden)return;pop.hidden=true;if(document.activeElement!==o.querySelector("#svin"))resumeS()}
+o.querySelector("#sve").onclick=function(ev){ev.stopPropagation();if(pop.hidden){pop.hidden=false;pauseS()}else popHide()};
 var lockB=o.querySelector("#svlock");if(lockB)lockB.onclick=function(ev){ev.stopPropagation();toast("Een bericht sturen kan met Diamond of een vinkje. Reageer gerust met een emoji!",3500)};
-var inp=o.querySelector("#svin")||document.createElement("input");inp.onfocus=function(){pauseS()};inp.onblur=function(){setTimeout(function(){try{window.scrollTo(0,0);document.documentElement.scrollLeft=0}catch(e){}resumeS()},150)};
+var inp=o.querySelector("#svin")||document.createElement("input");inp.onfocus=function(){pauseS();pop.hidden=false};inp.onblur=function(){setTimeout(function(){pop.hidden=true;try{window.scrollTo(0,0);document.documentElement.scrollLeft=0}catch(e){}resumeS()},150)};
 inp.onkeydown=async function(e){if(e.key!=="Enter")return;e.preventDefault();var t=inp.value.trim();if(!t)return;inp.disabled=true;
 var q=await sb.rpc("story_reageer",{p_story:String(x.id),p_tekst:t});inp.disabled=false;
 if(q.error||!q.data||!q.data.ok){toast(q.data&&q.data.reden==="geblokkeerd"?"Reageren kan niet.":"Reageren lukt nu niet.");return}
