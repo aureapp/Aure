@@ -312,6 +312,13 @@ input,textarea,select{font-size:16px}
 .svf .svemo{position:absolute;left:14px;right:14px;bottom:calc(100% + 4px);width:auto;margin:0;padding:6px 8px;border-radius:99px;background:rgba(28,24,22,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);animation:fi .18s ease}
 .svf .svemo[hidden]{display:none}
 .sv .svf{justify-content:flex-start}.sv .svrep{min-width:0;width:100%;flex:1 1 100%;gap:4px}.sv .svrep .svmr,.sv .svrep .svlk{width:38px}
+.bzw{position:relative;display:flex;align-items:center;margin:0 0 8px}.bzw svg{position:absolute;left:12px;width:16px;height:16px;stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;pointer-events:none}.bzw input{width:100%;margin:0;padding:10px 36px 10px 36px;border-radius:999px;font-size:16px}.bzw button{position:absolute;right:6px;border:0;background:none;color:var(--mut);font-size:13px;padding:8px;cursor:pointer}
+.bzh{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:16px 0 2px}#bzp .fr+.fr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.frw{position:relative;overflow:hidden}.frw+.frw{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.frw .fr{position:relative;z-index:1;background:var(--bg);transition:transform .2s ease;touch-action:pan-y}.frw .fr+.fr{border-top:0}
+.frdel{position:absolute;top:0;right:0;bottom:0;width:96px;border:0;background:#8a3b3b;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.g .bb.lp{transition:transform .15s}.g .bb.lp:active{transform:scale(.97)}
+.svundo{position:absolute;left:14px;right:14px;bottom:calc(100% + 4px);padding:10px 14px;border-radius:14px;background:rgba(28,24,22,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13px;color:#fff;text-align:center}.svundo button{background:none;border:0;color:var(--gold);font:inherit;font-weight:600;padding:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -764,7 +771,8 @@ var inp=o.querySelector("#svin")||document.createElement("input");inp.onfocus=fu
 inp.onkeydown=async function(e){if(e.key!=="Enter")return;e.preventDefault();var t=inp.value.trim();if(!t)return;inp.disabled=true;
 var q=await sb.rpc("story_reageer",{p_story:String(x.id),p_tekst:t});inp.disabled=false;
 if(q.error||!q.data||!q.data.ok){toast(q.data&&q.data.reden==="geblokkeerd"?"Reageren kan niet.":"Reageren lukt nu niet.");return}
-inp.value="";inp.blur();toast("✓ Je reactie is verstuurd als privébericht")}}
+inp.value="";inp.blur();var did=q.data.id,ub=document.createElement("div");ub.className="svundo";ub.innerHTML='Verstuurd als privébericht · <button>Ongedaan maken</button>';o.querySelector(".svf").appendChild(ub);
+setTimeout(function(){if(ub.parentNode)ub.remove()},6000);ub.querySelector("button").onclick=async function(ev){ev.stopPropagation();var dq2=await sb.from("dms").delete().eq("id",did);ub.innerHTML=dq2.error?"Ongedaan maken lukt niet.":"Je reactie is ingetrokken.";setTimeout(function(){if(ub.parentNode)ub.remove()},1800)}}}
 surl(x.path).then(function(u){if(!live||groups[gi]!==g||g.s[si]!==x)return;var m=o.querySelector(".svm");if(!u){m.innerHTML='<div class="small" style="color:#aaa">Laden lukt niet.</div>';timer=setTimeout(next,2500);return}
 if(x.kind==="video"){m.innerHTML='<video playsinline autoplay disablepictureinpicture controlslist="nodownload noplaybackrate nofullscreen" preload="auto"></video>';var v=m.querySelector("video");vid=v;
 v.onended=next;v.onloadedmetadata=function(){bar((v.duration||10)*1000)};v.src=u;
@@ -998,11 +1006,11 @@ a.onended=function(){btn.textContent="▶";bar.style.width="0";tt.textContent=d0
 if(a.paused)a.play().catch(function(){btn.textContent="▶";say("Afspelen lukt niet.")});else a.pause()};return w}
 function add(m){if(!m||seen[m.id])return;seen[m.id]=1;if(blk[m.user_id])return;
 var me=m.user_id===p.id,u=pm[m.user_id]||{username:"oud lid"},f=box.querySelector(".small.c");if(f)f.remove();
-var d=document.createElement("div");d.className="g"+(me?" me":"");
+var d=document.createElement("div");d.className="g"+(me?" me":"");d.dataset.mid=m.id;
 if(!me&&lastU!==m.user_id){var nm=document.createElement("div");nm.className="nm";nm.style.color="color-mix(in srgb,"+colOf(m.user_id)+" 72%,var(--ink))";nm.textContent="@"+u.username;d.appendChild(nm)}
 var row=document.createElement("div");row.className="row f";
 if(!me){var sl=document.createElement("span");sl.className="slot";sl.innerHTML='<span class="av2'+rg(u)+'" style="--c:'+colOf(m.user_id)+'">'+avh(u)+'</span>';sl.onclick=function(){if(pm[m.user_id])member(m.user_id,p,function(){grChat(p,gid,back)})};row.appendChild(sl)}
-var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+esc(m.body)+'</div>';if(m.audio_path){var bb=c.querySelector(".bb");bb.innerHTML="";bb.appendChild(voiceEl(m.audio_path,m.body))}row.appendChild(c);
+var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+esc(m.body)+'</div>';if(m.audio_path){var bb=c.querySelector(".bb");bb.innerHTML="";bb.appendChild(voiceEl(m.audio_path,m.body))}row.appendChild(c);if(me){var bq=c.querySelector(".bb");bq.classList.add("lp");longPress(bq,function(){unsend("groep_berichten",m,d)})}
 if(!me){var fb=document.createElement("button");fb.className="fl";fb.textContent="⋯";fb.setAttribute("aria-label","Melden");fb.onclick=function(){meld(m)};row.appendChild(fb)}
 d.appendChild(row);var tm=document.createElement("div");tm.className="tm2";tm.textContent=TF.format(new Date(m.created_at));d.appendChild(tm);
 lastU=m.user_id;box.appendChild(d);box.scrollTop=box.scrollHeight}
@@ -1017,7 +1025,7 @@ if(!box.children.length)box.innerHTML='<div class="small c" style="margin:auto">
 function gelezen(){sb.rpc("groep_gelezen",{p_groep:gid}).then(function(){unread.groep=0;paintBadges()})}
 gelezen();
 grChan=sb.channel("groep-"+gid).on("postgres_changes",{event:"INSERT",schema:"public",table:"groep_berichten",filter:"groep_id=eq."+gid},async function(e){
-if(!pm[e.new.user_id])await loadInfo();add(e.new);gelezen();typShow("")}).subscribe();
+if(!pm[e.new.user_id])await loadInfo();add(e.new);gelezen();typShow("")}).on("postgres_changes",{event:"DELETE",schema:"public",table:"groep_berichten"},function(e){var el=e.old&&box.querySelector('[data-mid="'+e.old.id+'"]');if(el)el.remove()}).subscribe();
 typChan=sb.channel("typ-g"+gid);typChan.on("broadcast",{event:"t"},function(e){if(e.payload&&e.payload.u!==p.id&&pm[e.payload.u])typShow("@"+pm[e.payload.u].username+" is aan het typen…")}).subscribe();
 $("#tx").addEventListener("input",function(){typSend({u:p.id})});
 $("#grh").onclick=function(){var o=document.createElement("div");o.className="ov";o.onclick=function(e){if(e.target===o)o.remove()};
@@ -1093,17 +1101,23 @@ if(n.room==="dm"){if(u)dmChat(p,u,function(){inbox(p)});return}
 if(n.room==="follow"){member(n.from_user,p,function(){inbox(p)});return}
 var r=roomsC.filter(function(x){return x.slug===n.room})[0];if(r)room(r,p)}})}
 var DTF=new Intl.DateTimeFormat("nl-NL",{timeZone:"Europe/Amsterdam",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function longPress(el,fn){var t=null;el.addEventListener("pointerdown",function(){clearTimeout(t);t=setTimeout(fn,480)});["pointerup","pointercancel","pointerleave","pointermove"].forEach(function(ev){el.addEventListener(ev,function(e){if(ev==="pointermove"&&Math.abs(e.movementY||0)<4&&Math.abs(e.movementX||0)<4)return;clearTimeout(t)})});el.addEventListener("contextmenu",function(e){e.preventDefault()})}
+function sheet(titel,tekst,knoppen){var o=document.createElement("div");o.className="ov";o.onclick=function(e){if(e.target===o)o.remove()};
+o.innerHTML='<div class="sheet"><b>'+esc(titel)+'</b>'+(tekst?'<p class="small" style="margin:6px 0 4px">'+esc(tekst)+'</p>':'')+knoppen.map(function(k,i){return '<button class="btn'+(k.rood?'':' ghost')+'" data-k="'+i+'"'+(k.rood?' style="background:#8a3b3b"':'')+'>'+esc(k.t)+'</button>'}).join("")+'<button class="back" data-x style="width:100%;margin-top:6px">Annuleren</button></div>';
+o.querySelector("[data-x]").onclick=function(){o.remove()};o.querySelectorAll("[data-k]").forEach(function(b){b.onclick=async function(){b.disabled=true;await knoppen[+b.dataset.k].f();o.remove()}});document.body.appendChild(o)}
+function unsend(tabel,m,el){sheet("Bericht ongedaan maken?","Het bericht verdwijnt voor iedereen in dit gesprek.",[{t:"Ongedaan maken",rood:true,f:async function(){var q=await sb.from(tabel).delete().eq("id",m.id);if(q.error){toast("Dat lukt nu niet.");return}if(m.audio_path)sb.storage.from("voice").remove([m.audio_path]).then(function(){});el.remove()}}])}
 async function dmList(p){
 leave();setRoom(null);
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button>'+(master(p)?'<button class="back" id="grn" style="font-size:14px">+ Nieuwe privé groep</button>':'')+'</div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Berichten</i></div><div id="dl" class="small c">Laden…</div>';
-$("#bk").onclick=function(){home(p)};if($("#grn"))$("#grn").onclick=function(){grNieuw(p)};
+$("#bk").onclick=function(){window.BZQ="";home(p)};if($("#grn"))$("#grn").onclick=function(){grNieuw(p)};
 var g=await sb.from("dms").select("id,sender,recipient,body,read,created_at").order("created_at",{ascending:false}).limit(300);
+var hv=await sb.from("dm_verborgen").select("ander,tot"),HID={};(hv.data||[]).forEach(function(x){HID[x.ander]=new Date(x.tot).getTime()});
 var gr=await sb.rpc("groep_lijst");
 var box=$("#dl");if(!box)return;
 if(g.error){box.textContent="Berichten laden lukt niet.";return}
-var th={},ord=[];(g.data||[]).forEach(function(m){var o=m.sender===p.id?m.recipient:m.sender;if(!th[o]){th[o]={last:m,n:0};ord.push(o)}if(m.recipient===p.id&&!m.read)th[o].n++});
+var th={},ord=[];(g.data||[]).forEach(function(m){var o=m.sender===p.id?m.recipient:m.sender;if(HID[o]&&new Date(m.created_at).getTime()<=HID[o])return;if(!th[o]){th[o]={last:m,n:0};ord.push(o)}if(m.recipient===p.id&&!m.read)th[o].n++});
 var G=gr.data||[];
-if(!ord.length&&!G.length){box.innerHTML='<div class="card c small">Nog geen berichten.'+(master(p)?' Open een profiel en tik op Bericht om een gesprek te beginnen, of maak een privé groep.':' Je kunt antwoorden zodra iemand je een bericht stuurt.')+'</div>';return}
+var LEEG=(!ord.length&&!G.length)?'Nog geen berichten.'+(master(p)?' Zoek hierboven iemand om een gesprek te beginnen, of maak een privé groep.':' Je kunt antwoorden zodra iemand je een bericht stuurt.'):'Nog niets hier.';
 var pm={};if(ord.length){var pf=await sb.from("profiles").select("id,username,verification,avatar_url,plan").in("id",ord);(pf.data||[]).forEach(function(u){pm[u.id]=u})}
 var items=G.map(function(x){return {g:x,t:new Date(x.tijd).getTime()}}).concat(ord.map(function(o){return {o:o,t:new Date(th[o].last.created_at).getTime()}}));
 items.sort(function(a,b){return b.t-a.t});
@@ -1120,13 +1134,40 @@ function fr(it,i){var x,u,t,nm,prev,av,un,tm;
 if(it.g){x=it.g;nm=esc(x.naam);av='<span class="fav grav">'+GI+'</span>';prev=x.laatste?esc((x.van?'@'+x.van+': ':'')+x.laatste):'Nog geen berichten';un=x.ongelezen;tm=x.tijd;nm+='<span class="fsub"> · '+x.leden+'</span>'}
 else{u=pm[it.o]||{username:"?"};t=th[it.o];nm='@'+esc(u.username)+(u.verification==="verified"?'<span class="ck" style="width:13px;height:13px;font-size:8px">✓</span>':'');av='<span class="fav'+rg(u)+'">'+avh(u)+'</span>';prev=(t.last.sender===p.id?'Jij: ':'')+esc(t.last.body);un=t.n;tm=t.last.created_at}
 return '<button class="fr'+(un?' un':'')+'" data-i="'+i+'">'+av+'<span class="ftx"><span class="fnm">'+nm+'</span><span class="fpv">'+prev+'</span></span><span class="fmeta"><span class="ftm">'+when(tm)+'</span>'+(un?'<i class="fdot"></i>':'')+'</span></button>'}
-var vis=items.map(function(it,i){if(f==="prive"&&it.g||f==="groep"&&!it.g)return "";return fr(it,i)}).join("")||'<div class="small c" style="padding:18px 0">Nog niets hier.</div>';
+var vis=items.map(function(it,i){if(f==="prive"&&it.g||f==="groep"&&!it.g)return "";var zn=it.g?it.g.naam:(pm[it.o]||{username:""}).username;return '<div class="frw" data-n="'+esc(String(zn||"").toLowerCase())+'"><button class="frdel" data-d="'+i+'">'+(it.g?'Verlaten':'Verwijderen')+'</button>'+fr(it,i)+'</div>'}).join("")||'<div class="small c" style="padding:18px 0">'+LEEG+'</div>';
 var tabs=[["alles","Alles"],["prive","Privé"],["groep","Groepen"]];
 var unP=ord.some(function(o){return th[o].n>0}),unG=G.some(function(x){return x.ongelezen>0});
-h='<div class="t1">'+tabs.map(function(x){var d=(x[0]==="prive"&&unP)||(x[0]==="groep"&&unG);return '<button data-f="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+(d?'<i class="tdot"></i>':'')+'</button>'}).join("")+'</div><div class="flist">'+vis+'</div>';
+h='<div class="bzw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="bzq" placeholder="Zoek mensen of groepen" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button id="bzx" aria-label="Wissen" hidden>✕</button></div><div class="t1">'+tabs.map(function(x){var d=(x[0]==="prive"&&unP)||(x[0]==="groep"&&unG);return '<button data-f="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+(d?'<i class="tdot"></i>':'')+'</button>'}).join("")+'</div><div class="flist">'+vis+'</div><div id="bzg" class="small c" style="padding:14px 0" hidden>Geen chats gevonden.</div><div id="bzp"></div>';
 box.innerHTML=h;
+var zq=$("#bzq"),zx=$("#bzx"),zt=null,zn=0;
+function zoek(){var q=(zq.value||"").trim().toLowerCase();window.BZQ=zq.value;zx.hidden=!q;var n=0;
+box.querySelectorAll(".flist .frw").forEach(function(r){var ok=!q||r.dataset.n.indexOf(q)>-1;r.style.display=ok?"":"none";if(ok)n++});
+var leeg=box.querySelector(".flist>.small");if(leeg)leeg.style.display=q?"none":"";
+$("#bzg").hidden=!(q&&!n);
+clearTimeout(zt);var pb=$("#bzp");var qq=q.replace(/^@/,"").replace(/[^a-z0-9._]/g,"");
+if(qq.length<2){pb.innerHTML="";return}
+zt=setTimeout(async function(){var my=++zn;
+var r1=await sb.from("profiles").select("id,username,verification,avatar_url,plan").ilike("username","%"+qq.replace(/_/g,"\\_")+"%").neq("id",p.id).limit(12);
+var bl=await sb.from("blocks").select("blocked"),bs={};(bl.data||[]).forEach(function(x){bs[x.blocked]=1});
+if(my!==zn)return;
+var rows=(r1.data||[]).filter(function(u){return !bs[u.id]&&!th[u.id]}).slice(0,8);
+if(!rows.length){pb.innerHTML="";if(!n)$("#bzg").textContent="Niemand gevonden.";return}
+$("#bzg").hidden=true;
+pb.innerHTML='<div class="bzh">'+(master(p)?'Nieuw gesprek':'Leden')+'</div>'+rows.map(function(u,i){var v=u.verification==="verified";return '<button class="fr" data-z="'+i+'"><span class="fav'+rg(u)+'">'+avh(u)+'</span><span class="ftx"><span class="fnm">@'+esc(u.username)+(v?'<span class="ck" style="width:13px;height:13px;font-size:8px">✓</span>':'')+'</span><span class="fpv">'+(master(p)?'Stuur een bericht':'Bekijk profiel')+'</span></span></button>'}).join("");
+pb.querySelectorAll("[data-z]").forEach(function(b){b.onclick=function(){var u=rows[+b.dataset.z];window.BZQ="";if(master(p))dmChat(p,u,function(){dmList(p)});else member(u.id,p,function(){dmList(p)})}})},300)}
+zq.oninput=function(){$("#bzg").textContent="Geen chats gevonden.";zoek()};
+zx.onclick=function(){zq.value="";zoek();zq.focus()};
+if(window.BZQ){zq.value=window.BZQ;zoek()}
 box.querySelectorAll(".t1 [data-f]").forEach(function(b){b.onclick=function(){window.BVF=b.dataset.f;dmList(p)}});
-box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var it=items[+b.dataset.i];if(it.g){grChat(p,it.g.id,function(){dmList(p)});return}dmChat(p,pm[it.o]||{id:it.o,username:"?"},function(){dmList(p)})}})}
+var openRow=null;function shut(r){if(r){r.style.transform="";r.dataset.open=""}}
+box.querySelectorAll(".frw .fr").forEach(function(r){var x0=null,y0=null,dx=0,moved=false;
+r.addEventListener("touchstart",function(e){if(openRow&&openRow!==r){shut(openRow);openRow=null}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;moved=false;r.style.transition="none"},{passive:true});
+r.addEventListener("touchmove",function(e){if(x0==null)return;var mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;if(!moved&&Math.abs(my)>Math.abs(mx))return x0=null;moved=true;dx=Math.max(-110,Math.min(0,mx+(r.dataset.open?-96:0)));r.style.transform="translateX("+dx+"px)"},{passive:true});
+r.addEventListener("touchend",function(){r.style.transition="";if(x0==null&&!moved)return;x0=null;if(!moved)return;if(dx<-48){r.style.transform="translateX(-96px)";r.dataset.open="1";openRow=r;r.dataset.skip="1";setTimeout(function(){r.dataset.skip=""},350)}else{shut(r);if(openRow===r)openRow=null}})});
+box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){if(b.dataset.skip)return;if(b.dataset.open){shut(b);openRow=null;return}var it=items[+b.dataset.i];if(it.g){grChat(p,it.g.id,function(){dmList(p)});return}dmChat(p,pm[it.o]||{id:it.o,username:"?"},function(){dmList(p)})}});
+box.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){var it=items[+b.dataset.d];
+if(it.g){var g0=it.g;sheet("Groep “"+g0.naam+"” verlaten?","De groep blijft bestaan voor de anderen. Jij ziet de berichten niet meer."+(g0.maker?" Iemand anders uit de groep wordt de nieuwe maker.":""),[{t:"Groep verlaten",rood:true,f:async function(){await sb.rpc("groep_verlaat",{p_groep:g0.id});dmList(p)}}]);return}
+var u0=pm[it.o]||{username:"?"};sheet("Chat met @"+u0.username+" verwijderen?","De chat verdwijnt alleen bij jou. Stuurt @"+u0.username+" je later weer een bericht, dan zie je alleen dat nieuwe bericht.",[{t:"Chat verwijderen",rood:true,f:async function(){var q=await sb.from("dm_verborgen").upsert({user_id:p.id,ander:it.o,tot:new Date().toISOString()});if(q.error)toast("Dat lukt nu niet.");dmList(p)}}])}})}
 async function dmChat(p,u,back){
 leave();setRoom(null);curDm=u.id;
 var v=u.verification==="verified";
@@ -1145,9 +1186,9 @@ a.ontimeupdate=function(){if(a.duration&&isFinite(a.duration))bar.style.width=(a
 a.onended=function(){btn.textContent="▶";bar.style.width="0";tt.textContent=d0};a.onpause=function(){btn.textContent="▶"};a.onplay=function(){btn.textContent="❚❚"}}
 if(a.paused)a.play().catch(function(){btn.textContent="▶";say("Afspelen lukt niet.")});else a.pause()};return w}
 function add(m){if(!m||seen[m.id])return;seen[m.id]=1;
-var me=m.sender===p.id,d=document.createElement("div");d.className="g"+(me?" me":"");
+var me=m.sender===p.id,d=document.createElement("div");d.className="g"+(me?" me":"");d.dataset.mid=m.id;
 var row=document.createElement("div");row.className="row f";
-var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+esc(m.body)+'</div>';if(m.audio_path){var bb=c.querySelector(".bb");bb.innerHTML="";bb.appendChild(voiceEl(m.audio_path,m.body))}row.appendChild(c);
+var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+esc(m.body)+'</div>';if(m.audio_path){var bb=c.querySelector(".bb");bb.innerHTML="";bb.appendChild(voiceEl(m.audio_path,m.body))}row.appendChild(c);if(me){var bq=c.querySelector(".bb");bq.classList.add("lp");longPress(bq,function(){unsend("dms",m,d)})}
 if(!me){var fb=document.createElement("button");fb.className="fl";fb.textContent="⋯";fb.setAttribute("aria-label","Melden of blokkeren");fb.onclick=function(){dmMenu(m)};row.appendChild(fb)}
 d.appendChild(row);var tm=document.createElement("div");tm.className="tm2";tm.textContent=DTF.format(new Date(m.created_at));d.appendChild(tm);
 var f=box.querySelector(".small.c");if(f)f.remove();
@@ -1172,13 +1213,14 @@ async function markRead(){
 if(unread.dm){sb.from("notifications").update({read:true,seen:true}).eq("room","dm").eq("from_user",u.id).eq("read",false).then(refreshBell);
 var l=await sb.from("notifications").select("id",{count:"exact",head:true}).eq("room","dm").eq("read",false);unread.dm=l.count||0;paintBadges()}
 sb.from("dms").update({read:true}).eq("sender",u.id).eq("recipient",p.id).eq("read",false).then(function(){})}
-function dq(){return sb.from("dms").select(DSEL).or("and(sender.eq."+p.id+",recipient.eq."+u.id+"),and(sender.eq."+u.id+",recipient.eq."+p.id+")").order("created_at",{ascending:false}).limit(100)}
+var hv1=await sb.from("dm_verborgen").select("tot").eq("ander",u.id).maybeSingle(),HTS=hv1.data?hv1.data.tot:"1970-01-01T00:00:00Z";
+function dq(){return sb.from("dms").select(DSEL).or("and(sender.eq."+p.id+",recipient.eq."+u.id+"),and(sender.eq."+u.id+",recipient.eq."+p.id+")").gt("created_at",HTS).order("created_at",{ascending:false}).limit(100)}
 var g=await dq();if(g.error&&DSEL!==DSEL0){DSEL=DSEL0;g=await dq()}
 if(g.data)g.data.reverse().forEach(add);
 if(!box.children.length)box.innerHTML='<div class="small c" style="margin:auto">Nog geen berichten. Zeg hallo!</div>';
 markRead();
 dchan=sb.channel("dm-"+p.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"dms",filter:"recipient=eq."+p.id},function(e){
-if(e.new.sender!==u.id)return;add(e.new);markRead();typShow("")}).subscribe();
+if(e.new.sender!==u.id)return;add(e.new);markRead();typShow("")}).on("postgres_changes",{event:"DELETE",schema:"public",table:"dms"},function(e){var el=e.old&&box.querySelector('[data-mid="'+e.old.id+'"]');if(el)el.remove()}).subscribe();
 typChan=sb.channel("typ-"+[p.id,u.id].sort().join("_"));typChan.on("broadcast",{event:"t"},function(e){if(e.payload&&e.payload.u===u.id)typShow("aan het typen…")}).subscribe();
 $("#tx").addEventListener("input",function(){typSend({u:p.id})});
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
