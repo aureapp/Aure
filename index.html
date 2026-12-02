@@ -319,9 +319,9 @@ input,textarea,select{font-size:16px}
 .bzw input:focus{outline:0;box-shadow:none;border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
 .bzw button{position:absolute;right:4px;border:0;background:none;color:var(--mut);font-size:11px;padding:6px;cursor:pointer;z-index:1}
 .bzh{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:16px 0 2px}#bzp .fr+.fr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-.frw{position:relative;overflow:hidden}.frw+.frw{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.frw{position:relative;overflow:hidden;margin:0 -10px;padding:0 10px}.frw+.frw .fr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .frw .fr{position:relative;z-index:1;background:var(--bg);transition:transform .2s ease;touch-action:pan-y}.frw .fr+.fr{border-top:0}
-.frdel{position:absolute;top:0;right:0;bottom:0;width:96px;border:0;background:#8a3b3b;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.frdel{position:absolute;top:0;right:10px;bottom:0;width:96px;border:0;background:#8a3b3b;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .g .bb.lp{transition:transform .15s}.g .bb.lp:active{transform:scale(.97)}
 .svundo{position:absolute;left:14px;right:14px;bottom:calc(100% + 4px);padding:10px 14px;border-radius:14px;background:rgba(28,24,22,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:13px;color:#fff;text-align:center}.svundo button{background:none;border:0;color:var(--gold);font:inherit;font-weight:600;padding:0;cursor:pointer}
 </style>
@@ -755,7 +755,7 @@ o.querySelector(".svr").onclick=function(){if(skipClick){skipClick=false;return}
 el.onpointerdown=function(){clearTimeout(holdT);holdT=setTimeout(function(){held=true;pauseS()},200)};
 el.onpointerup=el.onpointercancel=el.onpointerleave=function(){clearTimeout(holdT);if(held){held=false;skipClick=true;resumeS();setTimeout(function(){skipClick=false},350)}};
 el.oncontextmenu=function(e){e.preventDefault()}});
-if(!mine)o.querySelector("#svu").onclick=function(){live=false;stop();o.remove();lockScroll(false);member(g.u.id,p,function(){home(p)})};
+o.querySelector("#svu").onclick=function(){live=false;stop();o.remove();lockScroll(false);if(mine)profile(p);else member(g.u.id,p,function(){home(p)})};
 if(!mine&&!vs[x.id]){vs[x.id]=1;sb.from("story_views").insert({story_id:x.id}).then(function(){})}
 if(mine){Promise.all([sb.rpc("story_aantallen"),sb.rpc("story_likers",{p_story:String(x.id)})]).then(function(rs){var b=o.querySelector("#svv");if(!b)return;var n=0;(rs[0].data||[]).forEach(function(y){if(y.story_id===x.id)n=y.aantal});var lk=(rs[1].data||[]).length;var t=o.querySelector("#svvt");if(t)t.textContent="Bekeken door "+n+(lk?" · ♥ "+lk:"")});
 o.querySelector("#svv").onclick=function(){openK()};
