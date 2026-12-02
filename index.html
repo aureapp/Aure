@@ -312,7 +312,12 @@ input,textarea,select{font-size:16px}
 .svf .svemo{position:absolute;left:14px;right:14px;bottom:calc(100% + 4px);width:auto;margin:0;padding:6px 8px;border-radius:99px;background:rgba(28,24,22,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);animation:fi .18s ease}
 .svf .svemo[hidden]{display:none}
 .sv .svf{justify-content:flex-start}.sv .svrep{min-width:0;width:100%;flex:1 1 100%;gap:4px}.sv .svrep .svmr,.sv .svrep .svlk{width:38px}
-.bzw{position:relative;display:flex;align-items:center;margin:0 0 8px}.bzw svg{position:absolute;left:12px;width:16px;height:16px;stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;pointer-events:none}.bzw input{width:100%;margin:0;padding:10px 36px 10px 36px;border-radius:999px;font-size:16px}.bzw button{position:absolute;right:6px;border:0;background:none;color:var(--mut);font-size:13px;padding:8px;cursor:pointer}
+.bzb{position:absolute;right:0;top:50%;transform:translateY(-50%);border:0;background:none;padding:6px;cursor:pointer;line-height:0}.bzb svg{width:17px;height:17px;stroke:var(--mut);fill:none;stroke-width:1.7;stroke-linecap:round}
+.bzw{position:relative;display:flex;align-items:center;margin:0 0 6px;animation:bzin .18s ease}.bzw[hidden]{display:none}@keyframes bzin{from{opacity:0;transform:translateY(-4px)}}
+.bzw svg{position:absolute;left:11px;width:13px;height:13px;stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;pointer-events:none;z-index:1}
+.bzw input{height:34px;padding:0 30px;border-radius:999px;font-size:16px;transform:scale(.85);transform-origin:center;width:117.6%;margin:0 -8.8%;background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
+.bzw input:focus{outline:0;box-shadow:none;border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.bzw button{position:absolute;right:4px;border:0;background:none;color:var(--mut);font-size:11px;padding:6px;cursor:pointer;z-index:1}
 .bzh{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:16px 0 2px}#bzp .fr+.fr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .frw{position:relative;overflow:hidden}.frw+.frw{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .frw .fr{position:relative;z-index:1;background:var(--bg);transition:transform .2s ease;touch-action:pan-y}.frw .fr+.fr{border-top:0}
@@ -1108,7 +1113,7 @@ o.querySelector("[data-x]").onclick=function(){o.remove()};o.querySelectorAll("[
 function unsend(tabel,m,el){sheet("Bericht ongedaan maken?","Het bericht verdwijnt voor iedereen in dit gesprek.",[{t:"Ongedaan maken",rood:true,f:async function(){var q=await sb.from(tabel).delete().eq("id",m.id);if(q.error){toast("Dat lukt nu niet.");return}if(m.audio_path)sb.storage.from("voice").remove([m.audio_path]).then(function(){});el.remove()}}])}
 async function dmList(p){
 leave();setRoom(null);
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button>'+(master(p)?'<button class="back" id="grn" style="font-size:14px">+ Nieuwe privé groep</button>':'')+'</div><div class="c" style="margin:4px 0 10px"><i style="font:italic 400 22px Georgia,serif">Berichten</i></div><div id="dl" class="small c">Laden…</div>';
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button>'+(master(p)?'<button class="back" id="grn" style="font-size:14px">+ Nieuwe privé groep</button>':'')+'</div><div class="c" style="margin:4px 0 10px;position:relative"><i style="font:italic 400 22px Georgia,serif">Berichten</i><button class="bzb" id="bzb" aria-label="Zoeken"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div><div id="dl" class="small c">Laden…</div>';
 $("#bk").onclick=function(){window.BZQ="";home(p)};if($("#grn"))$("#grn").onclick=function(){grNieuw(p)};
 var g=await sb.from("dms").select("id,sender,recipient,body,read,created_at").order("created_at",{ascending:false}).limit(300);
 var hv=await sb.from("dm_verborgen").select("ander,tot"),HID={};(hv.data||[]).forEach(function(x){HID[x.ander]=new Date(x.tot).getTime()});
@@ -1137,10 +1142,10 @@ return '<button class="fr'+(un?' un':'')+'" data-i="'+i+'">'+av+'<span class="ft
 var vis=items.map(function(it,i){if(f==="prive"&&it.g||f==="groep"&&!it.g)return "";var zn=it.g?it.g.naam:(pm[it.o]||{username:""}).username;return '<div class="frw" data-n="'+esc(String(zn||"").toLowerCase())+'"><button class="frdel" data-d="'+i+'">'+(it.g?'Verlaten':'Verwijderen')+'</button>'+fr(it,i)+'</div>'}).join("")||'<div class="small c" style="padding:18px 0">'+LEEG+'</div>';
 var tabs=[["alles","Alles"],["prive","Privé"],["groep","Groepen"]];
 var unP=ord.some(function(o){return th[o].n>0}),unG=G.some(function(x){return x.ongelezen>0});
-h='<div class="bzw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="bzq" placeholder="Zoek mensen of groepen" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button id="bzx" aria-label="Wissen" hidden>✕</button></div><div class="t1">'+tabs.map(function(x){var d=(x[0]==="prive"&&unP)||(x[0]==="groep"&&unG);return '<button data-f="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+(d?'<i class="tdot"></i>':'')+'</button>'}).join("")+'</div><div class="flist">'+vis+'</div><div id="bzg" class="small c" style="padding:14px 0" hidden>Geen chats gevonden.</div><div id="bzp"></div>';
+h='<div class="bzw" id="bzw"'+(window.BZQ?'':' hidden')+'><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="bzq" placeholder="Zoek mensen of groepen" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button id="bzx" aria-label="Sluiten">✕</button></div><div class="t1">'+tabs.map(function(x){var d=(x[0]==="prive"&&unP)||(x[0]==="groep"&&unG);return '<button data-f="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+(d?'<i class="tdot"></i>':'')+'</button>'}).join("")+'</div><div class="flist">'+vis+'</div><div id="bzg" class="small c" style="padding:14px 0" hidden>Geen chats gevonden.</div><div id="bzp"></div>';
 box.innerHTML=h;
 var zq=$("#bzq"),zx=$("#bzx"),zt=null,zn=0;
-function zoek(){var q=(zq.value||"").trim().toLowerCase();window.BZQ=zq.value;zx.hidden=!q;var n=0;
+function zoek(){var q=(zq.value||"").trim().toLowerCase();window.BZQ=zq.value;var n=0;
 box.querySelectorAll(".flist .frw").forEach(function(r){var ok=!q||r.dataset.n.indexOf(q)>-1;r.style.display=ok?"":"none";if(ok)n++});
 var leeg=box.querySelector(".flist>.small");if(leeg)leeg.style.display=q?"none":"";
 $("#bzg").hidden=!(q&&!n);
@@ -1156,7 +1161,8 @@ $("#bzg").hidden=true;
 pb.innerHTML='<div class="bzh">'+(master(p)?'Nieuw gesprek':'Leden')+'</div>'+rows.map(function(u,i){var v=u.verification==="verified";return '<button class="fr" data-z="'+i+'"><span class="fav'+rg(u)+'">'+avh(u)+'</span><span class="ftx"><span class="fnm">@'+esc(u.username)+(v?'<span class="ck" style="width:13px;height:13px;font-size:8px">✓</span>':'')+'</span><span class="fpv">'+(master(p)?'Stuur een bericht':'Bekijk profiel')+'</span></span></button>'}).join("");
 pb.querySelectorAll("[data-z]").forEach(function(b){b.onclick=function(){var u=rows[+b.dataset.z];window.BZQ="";if(master(p))dmChat(p,u,function(){dmList(p)});else member(u.id,p,function(){dmList(p)})}})},300)}
 zq.oninput=function(){$("#bzg").textContent="Geen chats gevonden.";zoek()};
-zx.onclick=function(){zq.value="";zoek();zq.focus()};
+zx.onclick=function(){zq.value="";zoek();zq.blur();$("#bzw").hidden=true};
+$("#bzb").onclick=function(){var w=$("#bzw");if(!w)return;if(w.hidden){w.hidden=false;zq.focus()}else zx.onclick()};
 if(window.BZQ){zq.value=window.BZQ;zoek()}
 box.querySelectorAll(".t1 [data-f]").forEach(function(b){b.onclick=function(){window.BVF=b.dataset.f;dmList(p)}});
 var openRow=null;function shut(r){if(r){r.style.transform="";r.dataset.open=""}}
