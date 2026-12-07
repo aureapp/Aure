@@ -451,7 +451,7 @@ fillGast(id,false);bindCnt(id,p,function(){member(id,p,back)});mediaGrid(documen
 if(!mine){$("#mdm").onclick=async function(){
 if(master(p)){dmChat(p,u,function(){member(id,p,back)});return}
 var rc=await sb.from("dms").select("id").eq("sender",id).limit(1);
-if(rc.data&&rc.data.length){dmChat(p,u,function(){member(id,p,back)});return}var zv=await sb.rpc("zwaai_vrij",{p_ander:id});if(zv.data){dmChat(p,u,function(){member(id,p,back)})}else{$("#mdh").hidden=false}}}
+if(rc.data&&rc.data.length){dmChat(p,u,function(){member(id,p,back)});return}var zv=await sb.rpc("zwaai_vrij",{p_ander:id});if(zv.data){dmChat(p,u,function(){member(id,p,back)});return}if(p.plan==="gold"){var gs=await sb.rpc("gold_dm_status",{p_naar:id});if(gs.data&&gs.data.ok){dmChat(p,u,function(){member(id,p,back)});return}$("#mdh").textContent="Je hebt je 3 nieuwe gesprekken van vandaag gebruikt. Morgen kan het weer, of kies Diamond voor onbeperkt.";$("#mdh").hidden=false;return}$("#mdh").textContent="Met Gold begin je 3 nieuwe gesprekken per dag, met Diamond onbeperkt. Antwoorden kan iedereen.";$("#mdh").hidden=false}}
 if(!mine){$("#fo").onclick=async function(){
 this.disabled=true;var e;
 if(isF)e=await sb.from("follows").delete().eq("followed",id);
@@ -486,8 +486,8 @@ main();document.body.appendChild(o)}}
 var PRICE={gold:"",diamond:""};
 var PINFO=[
 {id:"bronze",name:"Bronze",t:"#a8793f",items:[["De vijf openbare kamers (en de 30+ Lounge vanaf 30 jaar)",0],["Chatten, volgen en leden zoeken",0],["Berichten melden en leden blokkeren",0],["Antwoorden op privéberichten",0],["1 blind gesprek per dag starten",0]]},
-{id:"gold",name:"Gold",t:"#d6b565",items:[["Alles van Bronze",0],["Toegang tot The Gold Club",0],["Gouden rand om je profielfoto",0],["3 blinde gesprekken per dag starten",0],["Een paar privégesprekken per dag beginnen",1],["Je video\u2019s kunnen worden uitgelicht",1]]},
-{id:"diamond",name:"Diamond",t:"#8fb8d0",items:[["Alles van Gold",0],["IJsblauwe diamantrand om je profielfoto",0],["Toegang tot Late Night en de VIP Lounge",0],["Onbeperkt privégesprekken beginnen",0],["Onbeperkt blinde gesprekken, en zelf kiezen met wie",0],["Meer bereik voor je video\u2019s",1]]}];
+{id:"gold",name:"Gold",t:"#d6b565",items:[["Alles van Bronze",0],["Toegang tot The Gold Club",0],["Gouden rand om je profielfoto",0],["3 blinde gesprekken per dag starten",0],["3 nieuwe privégesprekken per dag beginnen",0]]},
+{id:"diamond",name:"Diamond",t:"#8fb8d0",items:[["Alles van Gold",0],["IJsblauwe diamantrand om je profielfoto",0],["Toegang tot Late Night en de VIP Lounge",0],["Onbeperkt privégesprekken beginnen",0],["Onbeperkt blinde gesprekken, en zelf kiezen met wie",0]]}];
 function plans(p){
 var v=p.verification==="verified",rank=PLANS.indexOf(p.plan);
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Profiel</button></div><div class="c" style="margin:4px 0 6px"><i style="font:italic 400 22px Georgia,serif">Lidmaatschap</i></div>'
@@ -1277,7 +1277,7 @@ $("#tx").addEventListener("input",function(){typSend({u:p.id})});
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
 var i=await sb.from("dms").insert({recipient:u.id,body:t}).select(DSEL).single();
 $("#sd").disabled=false;
-if(i.error){if(ogp(i.error)){say(OGB);return}say("Versturen lukt niet. Alleen Diamond en verified leden kunnen een gesprek beginnen, en je kunt niet sturen naar iemand die je hebt geblokkeerd.");return}
+if(i.error){if(ogp(i.error)){say(OGB);return}say(p.plan==="gold"?"Versturen lukt niet. Met Gold begin je 3 nieuwe gesprekken per dag, en je kunt niet sturen naar iemand die je hebt geblokkeerd.":"Versturen lukt niet. Alleen Gold, Diamond en verified leden kunnen een gesprek beginnen, en je kunt niet sturen naar iemand die je hebt geblokkeerd.");return}
 $("#tx").value="";add(i.data);$("#tx").focus()}
 var rec=null,chunks=[],recT=null,recS=0,stream=null,cancelRec=false;
 function recUi(on){["mic","tx"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=on});["rcx","recl"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=!on});if(on)$("#rt").textContent="0:00"}
