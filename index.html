@@ -366,7 +366,7 @@ var reg=mode==="register";
 app.innerHTML='<div class="hero"><div class="orb"></div><div class="wm">Auré</div><div class="gl"></div><div class="tg">The community</div></div><div class="card glass"><div class="tabs"><button id="t1" class="'+(reg?'':'on')+'">Inloggen</button><button id="t2" class="'+(reg?'on':'')+'">Account maken</button></div>'
 +(reg?'<label>Gebruikersnaam</label><input type="text" id="un" placeholder="bijv. sanne.s" maxlength="20" autocapitalize="none" autocomplete="off"><label>Geboortejaar</label><input type="text" id="by" inputmode="numeric" maxlength="4" placeholder="bijv. 1995" autocomplete="off"><div class="small" style="margin-top:4px">Wordt nergens getoond. Alleen om te bepalen welke kamers voor jou open zijn.</div>':'')
 +'<label>E-mail</label><input type="email" id="em" autocapitalize="none" autocomplete="email"><label>Wachtwoord</label><input type="password" id="pw" autocomplete="'+(reg?'new-password':'current-password')+'">'
-+(reg?'<div class="chk"><input type="checkbox" id="age"><span>Ik ben 18 jaar of ouder. (Testversie: de echte leeftijdscheck volgt.)</span></div><div class="chk"><input type="checkbox" id="tm"><span>Ik ga akkoord met de <a href="#" id="l1">voorwaarden</a> en de <a href="#" id="l2">privacyverklaring</a>.</span></div>':'')
++(reg?'<div class="chk"><input type="checkbox" id="age"><span>Ik ben 18 jaar of ouder.</span></div><div class="chk"><input type="checkbox" id="tm"><span>Ik ga akkoord met de <a href="#" id="l1">voorwaarden</a> en de <a href="#" id="l2">privacyverklaring</a>.</span></div>':'')
 +'<button class="btn" id="go">'+(reg?'Account maken':'Inloggen')+'</button><div id="msg"></div></div><div class="foot">ALLEEN VOOR 18+</div>';
 if(reg){$("#l1").onclick=function(e){e.preventDefault();legal("terms")};$("#l2").onclick=function(e){e.preventDefault();legal("privacy")}}
 $("#t1").onclick=function(){mode="login";auth()};$("#t2").onclick=function(){mode="register";auth()};
@@ -485,9 +485,9 @@ delete blk[u.id];o.innerHTML='<div class="sheet c"><b>@'+esc(u.username)+' is ge
 main();document.body.appendChild(o)}}
 var PRICE={gold:"",diamond:""};
 var PINFO=[
-{id:"bronze",name:"Bronze",t:"#a8793f",items:[["De vijf openbare kamers (en de 30+ Lounge vanaf 30 jaar)",0],["Chatten, volgen en leden zoeken",0],["Berichten melden en leden blokkeren",0],["Antwoorden op privéberichten",0]]},
-{id:"gold",name:"Gold",t:"#d6b565",items:[["Alles van Bronze",0],["Toegang tot The Gold Club",0],["Gouden rand om je profielfoto",0],["Een paar privégesprekken per dag beginnen",1],["Je video\u2019s kunnen worden uitgelicht",1]]},
-{id:"diamond",name:"Diamond",t:"#8fb8d0",items:[["Alles van Gold",0],["IJsblauwe diamantrand om je profielfoto",0],["Toegang tot Late Night en de VIP Lounge",0],["Onbeperkt privégesprekken beginnen",0],["Meer bereik voor je video\u2019s",1]]}];
+{id:"bronze",name:"Bronze",t:"#a8793f",items:[["De vijf openbare kamers (en de 30+ Lounge vanaf 30 jaar)",0],["Chatten, volgen en leden zoeken",0],["Berichten melden en leden blokkeren",0],["Antwoorden op privéberichten",0],["1 blind gesprek per dag starten",0]]},
+{id:"gold",name:"Gold",t:"#d6b565",items:[["Alles van Bronze",0],["Toegang tot The Gold Club",0],["Gouden rand om je profielfoto",0],["3 blinde gesprekken per dag starten",0],["Een paar privégesprekken per dag beginnen",1],["Je video\u2019s kunnen worden uitgelicht",1]]},
+{id:"diamond",name:"Diamond",t:"#8fb8d0",items:[["Alles van Gold",0],["IJsblauwe diamantrand om je profielfoto",0],["Toegang tot Late Night en de VIP Lounge",0],["Onbeperkt privégesprekken beginnen",0],["Onbeperkt blinde gesprekken, en zelf kiezen met wie",0],["Meer bereik voor je video\u2019s",1]]}];
 function plans(p){
 var v=p.verification==="verified",rank=PLANS.indexOf(p.plan);
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Profiel</button></div><div class="c" style="margin:4px 0 6px"><i style="font:italic 400 22px Georgia,serif">Lidmaatschap</i></div>'
@@ -497,8 +497,8 @@ var pr=x.id==="bronze"?"Gratis":(PRICE[x.id]||"Prijs volgt")+(PRICE[x.id]?" per 
 return '<div class="pc'+(mine?' me':'')+'" style="--t:'+x.t+'"><h3>'+x.name+(mine?'<span class="tg2">Jouw plan</span>':'')+'</h3><div class="pr">'+esc(pr)+'</div><ul>'
 +x.items.map(function(it){return '<li'+(it[1]?' class="soon"':'')+'><span>'+esc(it[0])+'</span>'+(it[1]?'<span class="tg2">Binnenkort</span>':'')+'</li>'}).join("")+'</ul>'
 +(!v&&up?'<button class="btn" data-up="'+x.id+'">Upgraden naar '+x.name+'</button>':'')+'</div>'}).join("")
-+'<div class="small c" style="margin:16px 0 4px">Betalen is nog niet beschikbaar.</div>';
-$("#bk").onclick=function(){profile(p)};
++'<div class="small c" style="margin:16px 0 4px">Betalen is nog niet beschikbaar.</div><div class="c"><button class="back" id="rst" style="font-size:13px;font-weight:500">Aankopen herstellen</button></div>';
+$("#bk").onclick=function(){profile(p)};$("#rst").onclick=function(){toast("Aankopen herstellen werkt zodra je Auré via de App Store of Google Play gebruikt.",3500)};
 document.querySelectorAll("[data-up]").forEach(function(b){b.onclick=function(){
 var o=document.createElement("div");o.className="ov";
 o.innerHTML='<div class="sheet c"><b>'+esc(PINFO.filter(function(x){return x.id===b.dataset.up})[0].name)+' komt binnenkort</b><p class="small">Betalen kan nog niet. We laten het weten zodra je kunt upgraden.</p><button class="btn" id="oc">Sluiten</button></div>';
@@ -515,33 +515,45 @@ o.innerHTML='<div class="sheet"><button class="btn ghost" id="m1">Instellingen</
 o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o);
 o.querySelector("#m1").onclick=function(){o.remove();settings(p)};o.querySelector("#m2").onclick=function(){o.remove();plans(p)};o.querySelector("#m4").onclick=function(){o.remove()};
 if(ISADMIN){o.querySelector("#m3").onclick=function(){o.remove();admin(p)};adminBadge()}}
-var ISADMIN=false;
+var ISADMIN=false,ISOWNER=false;
 function adminBadge(){if(!ISADMIN)return;sb.rpc("admin_lijst").then(function(r){if(!r.data)return;var n=(r.data.verif||[]).length+(r.data.reports||[]).length;
 ["adcnt","adcnt2","adcnt3"].forEach(function(k){var e=document.getElementById(k);if(e){e.textContent=n;e.hidden=!n}})})}
 function tijd(t){try{return new Date(t).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
 async function admin(p){
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Profiel</button></div><h2 style="margin:6px 0 10px">Beheer</h2><div id="msg"></div><div id="adv"><div class="small c">Laden…</div></div>';
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Profiel</button></div><h2 style="margin:6px 0 2px">Beheer</h2><div class="small" style="margin:0 0 10px">'+(ISOWNER?'Eigenaar':'Moderator')+'</div><div id="msg"></div><div id="adv"><div class="small c">Laden…</div></div>';
 $("#bk").onclick=function(){profile(p)};
 var r=await sb.rpc("admin_lijst");
 if(r.error||!r.data){$("#adv").innerHTML='<div class="small c">Laden lukt niet. Ben je beheerder?</div>';return}
 var V=r.data.verif||[],R=r.data.reports||[];
 function row(l,v){return v?'<div class="small" style="margin-top:3px"><b style="color:var(--ink)">'+esc(l)+':</b> '+esc(v)+'</div>':''}
-var h='<div class="sec">De Avond</div><div class="card" style="margin:8px 0 6px"><label style="margin-top:0">Onderwerp van De Avond</label><input type="text" id="avo" maxlength="140" placeholder="bijv. Wie betaalt op de eerste date?"><button class="btn" id="avs" style="margin-top:10px">Onderwerp opslaan</button></div><div class="sec">Verificaties ('+V.length+')</div>';
+var h='';if(ISOWNER){h+='<div class="sec">De Avond</div><div class="card" style="margin:8px 0 6px"><label style="margin-top:0">Onderwerp van De Avond</label><input type="text" id="avo" maxlength="140" placeholder="bijv. Wie betaalt op de eerste date?"><button class="btn" id="avs" style="margin-top:10px">Onderwerp opslaan</button></div><div class="sec">Verificaties ('+V.length+')</div>';
 h+=V.length?V.map(function(x,i){return '<div class="card" style="margin-bottom:10px"><b>@'+esc(x.username||"?")+'</b><span class="small"> · '+esc(tijd(x.created_at))+'</span>'+row("Naam",x.full_name)+row("Bekend van",x.known_for)+row("Instagram",x.instagram)+row("TikTok",x.tiktok)+row("Andere accounts",x.other_accounts)+row("E-mail",x.contact_email)+row("Management",x.mgmt_name)+row("Contact management",x.mgmt_contact)
-+'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-v="'+i+'" data-ok="1" style="margin:0">Goedkeuren</button><button class="btn ghost" data-v="'+i+'" data-ok="0" style="margin:0">Afwijzen</button></div></div>'}).join(""):'<div class="small c" style="margin-bottom:14px">Geen nieuwe aanvragen.</div>';
++'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-v="'+i+'" data-ok="1" style="margin:0">Goedkeuren</button><button class="btn ghost" data-v="'+i+'" data-ok="0" style="margin:0">Afwijzen</button></div></div>'}).join(""):'<div class="small c" style="margin-bottom:14px">Geen nieuwe aanvragen.</div>'}
 h+='<div class="sec">Meldingen ('+R.length+')</div>';
 h+=R.length?R.map(function(x,i){return '<div class="card" style="margin-bottom:10px"><b>@'+esc(x.reported_name||"?")+'</b><span class="small"> · '+esc(x.room==="dm"?"privébericht":(x.room||""))+' · '+esc(tijd(x.created_at))+'</span>'+row("Reden",x.reason)+(x.message_text?'<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px">'+esc(x.message_text)+'</div>':'')
++(x.room==="story"?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn ghost" data-m="'+i+'" data-a="kijk" style="margin:0;flex:1">Bekijk story</button><button class="btn ghost" data-m="'+i+'" data-a="story" style="margin:0;flex:1">Story verwijderen</button></div>':'')
++(x.room==="profiel"?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn ghost" data-m="'+i+'" data-a="prof" style="margin:0;flex:1 1 100%">Bekijk profiel</button><button class="btn ghost" data-m="'+i+'" data-a="foto" style="margin:0;flex:1">Profielfoto weghalen</button><button class="btn ghost" data-m="'+i+'" data-a="media" style="margin:0;flex:1">Foto\'s en filmpjes weghalen</button><button class="btn ghost" data-m="'+i+'" data-a="bio" style="margin:0;flex:1 1 100%">Bio wissen</button></div>':'')
 +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+(x.message_id?'<button class="btn ghost" data-r="'+i+'" data-a="del" style="margin:0;flex:1">Bericht verwijderen</button>':'')+'<button class="btn ghost" data-r="'+i+'" data-a="ban" style="margin:0;flex:1">Account pauzeren</button><button class="btn" data-r="'+i+'" data-a="ok" style="margin:0;flex:1">Klaar</button></div></div>'}).join(""):'<div class="small c">Geen open meldingen.</div>';
 $("#adv").innerHTML=h;
-sb.from("rooms").select("topic").eq("slug","avond").maybeSingle().then(function(t){var e=document.getElementById("avo");if(e&&t.data)e.value=t.data.topic||""});
-$("#avs").onclick=async function(){this.disabled=true;var q=await sb.rpc("avond_onderwerp",{p_tekst:$("#avo").value});this.disabled=false;say(q.error?"Opslaan lukt niet.":"✓ Onderwerp opgeslagen.",!q.error)};
+if(ISOWNER)sb.from("rooms").select("topic").eq("slug","avond").maybeSingle().then(function(t){var e=document.getElementById("avo");if(e&&t.data)e.value=t.data.topic||""});
+if(ISOWNER)$("#avs").onclick=async function(){this.disabled=true;var q=await sb.rpc("avond_onderwerp",{p_tekst:$("#avo").value});this.disabled=false;say(q.error?"Opslaan lukt niet.":"✓ Onderwerp opgeslagen.",!q.error)};
 document.querySelectorAll("[data-v]").forEach(function(b){b.onclick=async function(){var x=V[+b.dataset.v],ok=b.dataset.ok==="1";
 if(!ok&&!confirm("Aanvraag van @"+(x.username||"?")+" afwijzen?"))return;b.disabled=true;
 var q=await sb.rpc("admin_verificatie",{p_id:String(x.id),p_ok:ok});if(q.error){b.disabled=false;say("Dat lukt niet.");return}admin(p)}});
 document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=async function(){var x=R[+b.dataset.r],a=b.dataset.a;
 if(a==="ban"&&!confirm("Account @"+(x.reported_name||"?")+" pauzeren? Diegene kan dan niet meer inloggen."))return;
 if(a==="del"&&!confirm("Dit bericht verwijderen?"))return;b.disabled=true;
-var q=await sb.rpc("admin_melding",{p_id:String(x.id),p_actie:a});if(q.error){b.disabled=false;say("Dat lukt niet.");return}admin(p)}})}
+var q=await sb.rpc("admin_melding",{p_id:String(x.id),p_actie:a});if(q.error){b.disabled=false;say("Dat lukt niet.");return}admin(p)}});
+document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=async function(){var x=R[+b.dataset.m],a=b.dataset.a;
+if(a==="kijk"){var pt=(/: (\S+)$/.exec(x.message_text||"")||[])[1];if(!pt){say("Deze story bestaat niet meer.");return}b.disabled=true;var su=await surl(pt);b.disabled=false;if(!su){say("Deze story bestaat niet meer, of je hebt nog geen toegang. Draai eerst de nieuwe SQL.");return}
+var vo=document.createElement("div");vo.className="sv";vo.innerHTML='<div class="svh"><span class="small">Gemelde story van @'+esc(x.reported_name||"?")+'</span><button class="svx" aria-label="Sluiten">✕</button></div><div class="svm">'+(/\.(mp4|mov|webm|m4v)$/i.test(pt)?'<video playsinline autoplay loop controls src="'+attr(su)+'"></video>':'<img alt="" src="'+attr(su)+'">')+'</div>';vo.querySelector(".svx").onclick=function(){vo.remove()};document.body.appendChild(vo);return}
+if(a==="prof"){var pq=await sb.from("profiles").select("id").eq("username",x.reported_name||"").maybeSingle();if(!pq.data){say("Dit profiel bestaat niet meer.");return}member(pq.data.id,p,function(){admin(p)});return}
+var vr={story:"Deze story verwijderen?",foto:"De profielfoto van @"+(x.reported_name||"?")+" weghalen?",media:"Alle foto's en filmpjes op het profiel van @"+(x.reported_name||"?")+" weghalen?",bio:"De bio van @"+(x.reported_name||"?")+" wissen?"}[a];
+if(!confirm(vr))return;b.disabled=true;
+var q=a==="story"?await sb.rpc("admin_story_weg",{p_melding:String(x.id)}):await sb.rpc("admin_profiel_wis",{p_melding:String(x.id),p_wat:a});
+if(q.error){b.disabled=false;say("Dat lukt niet. Is de nieuwe SQL al gedraaid?");return}
+var d=q.data||{};if(d.media&&d.media.length)await sb.storage.from("media").remove(d.media);if(d.avatar)await sb.storage.from("avatars").remove([d.avatar]);
+say(a==="story"?"✓ Story verwijderd.":(a==="foto"?"✓ Profielfoto weggehaald.":(a==="media"?"✓ Foto's en filmpjes weggehaald.":"✓ Bio gewist.")),true);b.textContent="✓ Gedaan"}})}
 
 async function blocked(p){
 app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Instellingen</button></div><div class="card" id="bl"><div class="small c">Laden…</div></div>';
@@ -1580,7 +1592,7 @@ draw()}
 async function gate(p,user){
 myYear=null;
 if(p&&p.banned){app.innerHTML=head()+'<div class="card c"><b>Je account is gepauzeerd</b><p class="small">Je account is gepauzeerd na meldingen van andere leden. Denk je dat dit niet klopt? Neem contact met ons op'+(LEGAL_MAIL?' via '+esc(LEGAL_MAIL):'')+'.</p><button class="btn ghost" id="lo2">Uitloggen</button></div>';$("#lo2").onclick=async function(){await sb.auth.signOut();mode="login";auth()};return}
-ISADMIN=false;sb.rpc("is_admin").then(function(r){ISADMIN=!!r.data;adminBadge()});
+ISADMIN=false;ISOWNER=false;sb.rpc("is_admin").then(function(r){ISADMIN=!!r.data;adminBadge();if(ISADMIN)sb.rpc("is_eigenaar").then(function(q){ISOWNER=q.error?true:!!q.data})});
 var q=await sb.from("private_profiles").select("birth_year").eq("id",user.id).maybeSingle();
 if(q.data){myYear=q.data.birth_year;enter(p);return}
 var by=(user.user_metadata||{}).birth_year;
