@@ -431,7 +431,7 @@ var L=r.data||[];if(!L.length){box.innerHTML='<div class="card c small">'+(kind=
 box.className="";box.innerHTML='<div class="card" style="padding:2px 14px">'+L.map(function(u,i){var v=u.verification==="verified";return '<button class="nr" data-i="'+i+'"><span class="mini'+rg(u)+'">'+avh(u)+'</span><span class="tx2"><b>@'+esc(u.username)+'</b>'+(v?'<span class="ck">✓</span>':'')+'</span></button>'}).join("")+'</div>';
 box.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var u=L[+b.dataset.i];if(u.id===p.id)profile(p);else member(u.id,p,function(){followList(p,uid,kind,back)})}})}
 async function member(id,p,back){
-app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button></div><div class="card c" id="mb"><div class="small">Laden…</div></div>';
+app.innerHTML=head()+'<div class="top"><button class="back" id="bk">← Terug</button><span id="mbm"></span></div><div class="card c" id="mb"><div class="small">Laden…</div></div>';
 $("#bk").onclick=back;
 var MC="id,username,verification,avatar_url,city,occupation,plan,bio,interests",pr=await sb.from("profiles").select(MC+",is_private").eq("id",id).maybeSingle();if(pr.error)pr=await sb.from("profiles").select(MC).eq("id",id).maybeSingle();
 var box=$("#mb");
@@ -446,7 +446,7 @@ function fLab(){return isF?"Volgend":(u.is_private?(req?"Verzoek verstuurd":"Vol
 var sub=[v?u.occupation:"",u.city].filter(Boolean).join(" · ");
 box.innerHTML='<div class="avatar'+rg(u)+'">'+avh(u)+'</div><h2 style="margin:6px 0 2px">@'+esc(u.username)+(v?'<span class="ck">✓</span>':'')+'</h2><div class="small">'+esc(sub)+'</div>'+'<div>'+tierHtml(u,false)+'</div>'+(u.is_private?'<div class="pvt">'+LOCKI+'Privé-account</div>':'')+bioHtml(u,mine?null:p)+'<div id="vgx"></div><div style="margin-top:10px;font-size:14px" id="fc">'+cntLine(c,mine)+'</div>'+(u.is_private&&!isF&&!mine?'<div class="small" style="margin-top:10px">'+LOCKI+'Volg @'+esc(u.username)+' om de foto\'s, filmpjes en stories te zien.</div>':'')+'<div id="pmg"></div>'
 +(mine?'':'<button class="btn'+(isF||req?' ghost':'')+'" id="fo">'+fLab()+'</button><button class="btn ghost" id="mdm" style="margin-top:8px">Bericht</button><div class="small" id="mdh" style="margin-top:8px" hidden>Alleen Diamond en verified leden kunnen een gesprek beginnen. Antwoorden kan iedereen.</div><div id="msg"></div>');
-fillGast(id,false);bindCnt(id,p,function(){member(id,p,back)});mediaGrid(document.getElementById("pmg"),id,p,mine);if(!mine)memberStories(id,u,p);
+fillGast(id,false);bindCnt(id,p,function(){member(id,p,back)});mediaGrid(document.getElementById("pmg"),id,p,mine);if(!mine)memberStories(id,u,p);if(!mine)profMeldBtn(u,p,back,function(){member(id,p,back)});
 if(!mine){$("#mdm").onclick=async function(){
 if(master(p)){dmChat(p,u,function(){member(id,p,back)});return}
 var rc=await sb.from("dms").select("id").eq("sender",id).limit(1);
@@ -462,6 +462,26 @@ else if(u.is_private){req=!req;if(req)say("Je verzoek is verstuurd. Je volgt @"+
 else{isF=true;c.followers=(c.followers||0)+1}
 this.disabled=false;this.className="btn"+(isF||req?" ghost":"");this.textContent=fLab();$("#fc").innerHTML=cntLine(c,false);bindCnt(id,p,function(){member(id,p,back)})}}}
 
+function profMeldBtn(u,p,back,reload){var w=document.getElementById("mbm");if(!w)return;
+w.innerHTML='<button class="ib" id="mbx" aria-label="Melden of blokkeren" style="font-size:22px;color:var(--acc)">⋯</button>';
+$("#mbx").onclick=async function(){var bq=await sb.from("blocks").select("blocked").eq("blocked",u.id).limit(1);var isB=!!(bq.data&&bq.data.length);
+var o=document.createElement("div");o.className="ov";o.onclick=function(e){if(e.target===o)o.remove()};
+function close(){o.remove()}
+function main(){o.innerHTML='<div class="sheet"><b>@'+esc(u.username)+'</b><button class="btn ghost" id="a1">Profiel melden</button><button class="btn ghost" id="a2">'+(isB?'Deblokkeren':'Blokkeren')+'</button><button class="back" id="a3" style="width:100%;margin-top:6px">Annuleren</button></div>';
+o.querySelector("#a1").onclick=reasons;o.querySelector("#a2").onclick=isB?unb:blkP;o.querySelector("#a3").onclick=close}
+function reasons(){var R=[["seksueel","Ongepaste foto of tekst"],["intimidatie","Intimidatie of pesten"],["minderjarig","Lijkt minderjarig"],["spam","Spam of reclame"],["anders","Nepaccount of iets anders"]];
+o.innerHTML='<div class="sheet"><b>Waarom meld je dit profiel?</b>'+R.map(function(r){return '<button class="btn ghost" data-r="'+r[0]+'">'+r[1]+'</button>'}).join("")+'<button class="back" id="a3" style="width:100%;margin-top:6px">Terug</button></div>';
+o.querySelector("#a3").onclick=main;
+o.querySelectorAll("[data-r]").forEach(function(b){b.onclick=async function(){b.disabled=true;
+var i=await sb.from("reports").insert({reported:u.id,message_text:("Profiel van @"+u.username+(u.bio?": "+u.bio:"")).slice(0,500),room:"profiel",reason:b.dataset.r});
+o.innerHTML='<div class="sheet c"><b>'+(i.error?"Melden lukt niet. Probeer het later opnieuw.":"Bedankt, we kijken ernaar.")+'</b></div>';setTimeout(close,1600)}})}
+async function blkP(){var i=await sb.from("blocks").insert({blocked:u.id});
+if(i.error&&i.error.code!=="23505"){o.innerHTML='<div class="sheet c"><b>Blokkeren lukt niet.</b></div>';setTimeout(close,1600);return}
+blk[u.id]=1;o.innerHTML='<div class="sheet c"><b>@'+esc(u.username)+' is geblokkeerd.</b><p class="small">Je ziet geen berichten meer van dit lid. Je kunt dit terugdraaien via Instellingen.</p></div>';setTimeout(function(){close();back()},1900)}
+async function unb(){var d=await sb.from("blocks").delete().eq("blocked",u.id);
+if(d.error){o.innerHTML='<div class="sheet c"><b>Deblokkeren lukt niet.</b></div>';setTimeout(close,1600);return}
+delete blk[u.id];o.innerHTML='<div class="sheet c"><b>@'+esc(u.username)+' is gedeblokkeerd.</b></div>';setTimeout(function(){close();reload()},1400)}
+main();document.body.appendChild(o)}}
 var PRICE={gold:"",diamond:""};
 var PINFO=[
 {id:"bronze",name:"Bronze",t:"#a8793f",items:[["De vijf openbare kamers (en de 30+ Lounge vanaf 30 jaar)",0],["Chatten, volgen en leden zoeken",0],["Berichten melden en leden blokkeren",0],["Antwoorden op privéberichten",0]]},
@@ -552,7 +572,7 @@ privacy:["Privacyverklaring",[
 ["Waarvoor","Om je account te laten werken, om kamers voor jouw leeftijd en lidmaatschap te openen, om de chat te tonen, en om misbruik tegen te gaan."],
 ["Wat anderen zien","Je gebruikersnaam, foto, stad, beroep (met vinkje) en je berichten. Je geboortejaar en e-mailadres zien andere leden nooit."],
 ["Waar het staat","Je gegevens staan bij onze hostingpartner Supabase in een datacenter in de EU (Ierland). De website draait via GitHub Pages."],
-["Blind gesprek","Voor een blind gesprek vragen we eenmalig of je man, vrouw of anders bent. Dat gebruiken we alleen om je te koppelen; andere leden zien het nooit. Je leeftijdsgroep halen we uit je geboortejaar. Berichten van een blind gesprek wissen we na 24 uur, behalve als het gesprek is gemeld."],
+["Blind gesprek","Voor een blind gesprek vragen we eenmalig of je man, vrouw of anders bent. Dat gebruiken we alleen om je te koppelen; andere leden zien het nooit. Je leeftijdsgroep halen we uit je geboortejaar. Berichten van een blind gesprek wissen we na 24 uur, behalve als het gesprek is gemeld. Blokkeer je iemand in een blind gesprek, dan bewaren we alleen dat jullie niet meer gekoppeld mogen worden."],
 ["Hoe lang","Berichten in De Avond wissen we de volgende ochtend, berichten in de andere chatkamers na 24 uur. Een gemeld bericht bewaren we tot we de melding hebben bekeken. Privéberichten (ook voice memo’s) en al het andere bewaren we zolang je account bestaat. Verwijder je je account, dan wissen we je profiel, foto, berichten, blokkades en aanvragen."],
 ["Jouw rechten","Je mag je gegevens inzien, laten verbeteren of laten wissen. Wissen kun je zelf via Instellingen → Account verwijderen. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens."]
 ,["Contact",LEGAL_MAIL?("Vragen over privacy? Mail naar "+LEGAL_MAIL+"."):"Contactgegevens volgen."]]]};
@@ -905,9 +925,13 @@ if(!d.ok){say(d.reden==="link"?"Links kunnen niet in een blind gesprek.":"Dit ge
 say("");$("#tx").value="";add({id:d.id,van_a:ikA,body:t});$("#tx").focus()}
 $("#sd").onclick=send;$("#tx").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();send()}};
 $("#bgmn").onclick=function(){var o=document.createElement("div");o.className="ov";function close(){o.remove()}
-function main(){o.innerHTML='<div class="sheet"><b>Onbekende ✦</b><button class="btn ghost" id="a1">Gesprek stoppen</button><button class="btn ghost" id="a2">Melden</button><button class="back" id="a3" style="width:100%;margin-top:6px">Annuleren</button></div>';
+function main(){o.innerHTML='<div class="sheet"><b>Onbekende ✦</b><button class="btn ghost" id="a1">Gesprek stoppen</button><button class="btn ghost" id="a4">Blokkeren</button><button class="btn ghost" id="a2">Melden</button><button class="back" id="a3" style="width:100%;margin-top:6px">Annuleren</button></div>';
 o.querySelector("#a1").onclick=async function(){await sb.rpc("blind_keuze",{p_chat:cid,p_ja:false});close();await load();render()};
-o.querySelector("#a2").onclick=reasons;o.querySelector("#a3").onclick=close}
+o.querySelector("#a4").onclick=bvraag;o.querySelector("#a2").onclick=reasons;o.querySelector("#a3").onclick=close}
+function bvraag(){o.innerHTML='<div class="sheet c"><b>Deze persoon blokkeren?</b><p class="small" style="margin:6px 0 4px">Het gesprek stopt en jullie worden nooit meer aan elkaar gekoppeld. Jullie blijven allebei anoniem.</p><button class="btn" id="b1" style="background:#7d6aa8">Blokkeren</button><button class="back" id="b2" style="width:100%;margin-top:6px">Terug</button></div>';
+o.querySelector("#b2").onclick=main;
+o.querySelector("#b1").onclick=async function(){this.disabled=true;var q=await sb.rpc("blind_blokkeer",{p_chat:cid});
+o.innerHTML='<div class="sheet c"><b>'+(q.error?"Blokkeren lukt nu niet. Probeer het opnieuw.":"Geblokkeerd. Jullie worden niet meer gekoppeld.")+'</b></div>';setTimeout(async function(){close();await load();render()},1800)}}
 function reasons(){var R=[["intimidatie","Intimidatie of pesten"],["seksueel","Seksuele of ongewenste inhoud"],["minderjarig","Lijkt minderjarig"],["spam","Spam of reclame"],["anders","Anders"]];
 o.innerHTML='<div class="sheet"><b>Waarom meld je dit gesprek?</b>'+R.map(function(r){return '<button class="btn ghost" data-r="'+r[0]+'">'+r[1]+'</button>'}).join("")+'<button class="back" id="a3" style="width:100%;margin-top:6px">Terug</button></div>';
 o.querySelector("#a3").onclick=main;
@@ -1011,14 +1035,22 @@ a.onended=function(){btn.textContent="▶";bar.style.width="0";tt.textContent=d0
 if(a.paused)a.play().catch(function(){btn.textContent="▶";say("Afspelen lukt niet.")});else a.pause()};return w}
 function add(m){if(!m||seen[m.id])return;seen[m.id]=1;if(blk[m.user_id])return;
 var me=m.user_id===p.id,u=pm[m.user_id]||{username:"oud lid"},f=box.querySelector(".small.c");if(f)f.remove();
-var d=document.createElement("div");d.className="g"+(me?" me":"");d.dataset.mid=m.id;
+var d=document.createElement("div");d.className="g"+(me?" me":"");d.dataset.mid=m.id;d.dataset.uid=m.user_id;
 if(!me&&lastU!==m.user_id){var nm=document.createElement("div");nm.className="nm";nm.style.color="color-mix(in srgb,"+colOf(m.user_id)+" 72%,var(--ink))";nm.textContent="@"+u.username;d.appendChild(nm)}
 var row=document.createElement("div");row.className="row f";
 if(!me){var sl=document.createElement("span");sl.className="slot";sl.innerHTML='<span class="av2'+rg(u)+'" style="--c:'+colOf(m.user_id)+'">'+avh(u)+'</span>';sl.onclick=function(){if(pm[m.user_id])member(m.user_id,p,function(){grChat(p,gid,back)})};row.appendChild(sl)}
 var c=document.createElement("div");c.className="col";c.innerHTML='<div class="bb">'+esc(m.body)+'</div>';if(m.audio_path){var bb=c.querySelector(".bb");bb.innerHTML="";bb.appendChild(voiceEl(m.audio_path,m.body))}row.appendChild(c);if(me){var bq=c.querySelector(".bb");bq.classList.add("lp");longPress(bq,function(){unsend("groep_berichten",m,d)})}
-if(!me){var fb=document.createElement("button");fb.className="fl";fb.textContent="⋯";fb.setAttribute("aria-label","Melden");fb.onclick=function(){meld(m)};row.appendChild(fb)}
+if(!me){var fb=document.createElement("button");fb.className="fl";fb.textContent="⋯";fb.setAttribute("aria-label","Melden of blokkeren");fb.onclick=function(){grMenu(m)};row.appendChild(fb)}
 d.appendChild(row);var tm=document.createElement("div");tm.className="tm2";tm.textContent=TF.format(new Date(m.created_at));d.appendChild(tm);
 lastU=m.user_id;box.appendChild(d);box.scrollTop=box.scrollHeight}
+function grMenu(m){var u=pm[m.user_id]||{username:"?"},o=document.createElement("div");o.className="ov";o.onclick=function(e){if(e.target===o)o.remove()};
+o.innerHTML='<div class="sheet"><b>@'+esc(u.username)+'</b><button class="btn ghost" id="a1">Bericht melden</button><button class="btn ghost" id="a2">Blokkeren</button><button class="back" id="a3" style="width:100%;margin-top:6px">Annuleren</button></div>';
+o.querySelector("#a1").onclick=function(){o.remove();meld(m)};o.querySelector("#a3").onclick=function(){o.remove()};
+o.querySelector("#a2").onclick=async function(){this.disabled=true;var i=await sb.from("blocks").insert({blocked:m.user_id});
+if(i.error&&i.error.code!=="23505"){o.innerHTML='<div class="sheet c"><b>Blokkeren lukt niet.</b></div>';setTimeout(function(){o.remove()},1600);return}
+blk[m.user_id]=1;box.querySelectorAll('[data-uid="'+m.user_id+'"]').forEach(function(e){e.remove()});lastU=null;
+o.innerHTML='<div class="sheet c"><b>@'+esc(u.username)+' is geblokkeerd.</b><p class="small">Je ziet de berichten van dit lid niet meer, ook niet in deze privé groep. Je kunt dit terugdraaien via Instellingen.</p></div>';setTimeout(function(){o.remove()},2200)};
+document.body.appendChild(o)}
 function meld(m){var o=document.createElement("div");o.className="ov";var R=[["spam","Spam of reclame"],["intimidatie","Intimidatie of pesten"],["seksueel","Seksuele of ongewenste inhoud"],["minderjarig","Lijkt minderjarig"],["anders","Anders"]];
 o.innerHTML='<div class="sheet"><b>Waarom meld je dit bericht?</b>'+R.map(function(r){return '<button class="btn ghost" data-r="'+r[0]+'">'+r[1]+'</button>'}).join("")+'<button class="back" id="a3" style="width:100%;margin-top:6px">Annuleren</button></div>';
 o.querySelector("#a3").onclick=function(){o.remove()};
