@@ -335,6 +335,7 @@ document.addEventListener("contextmenu",function(e){if(e.target&&(e.target.tagNa
 var app=document.getElementById("app");
 function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML}
 function $(q){return document.querySelector(q)}
+var OGB="Dit bevat een woord dat niet is toegestaan op Auré.",OGN="Deze gebruikersnaam is niet toegestaan. Kies een andere.";function ogp(e){return !!(e&&/ongepast/.test(e.message||""))}
 function head(){return '<div class="brand"><span class="logo"></span>Auré</div><div class="sub">The community</div>'}
 var CFG={url:"https://ftjhgxkyihfuhqckalrp.supabase.co",key:"sb_publishable_nMdgdkv1NlA0-VUyIH6EPw_ngRqPEPd"};
 function cfg(){return CFG}
@@ -398,7 +399,7 @@ if(g.data){gate(g.data,user);return}
 var un=(user.user_metadata||{}).username;
 if(un){var i=await sb.from("profiles").insert({id:user.id,username:un}).select().single();
 if(i.data){gate(i.data,user);return}
-choose(user,i.error&&i.error.code==="23505"?"Deze gebruikersnaam is al bezet. Kies een andere.":"")}
+choose(user,ogp(i.error)?OGN:(i.error&&i.error.code==="23505"?"Deze gebruikersnaam is al bezet. Kies een andere.":""))}
 else choose(user,"")}
 
 function choose(user,m){
@@ -407,7 +408,7 @@ $("#un").oninput=function(){this.value=this.value.toLowerCase().replace(/[^a-z0-
 $("#go").onclick=async function(){var un=$("#un").value;
 if(!/^[a-z0-9._]{3,20}$/.test(un)){say("Minimaal 3 tekens.");return}
 var i=await sb.from("profiles").insert({id:user.id,username:un}).select().single();
-if(i.data){gate(i.data,user)}else say(i.error&&i.error.code==="23505"?"Deze gebruikersnaam is al bezet.":"Opslaan lukt niet.")}}
+if(i.data){gate(i.data,user)}else say(ogp(i.error)?OGN:(i.error&&i.error.code==="23505"?"Deze gebruikersnaam is al bezet.":"Opslaan lukt niet."))}}
 
 function qa(t){return esc(t).replace(/"/g,"&quot;")}
 var INTER=["Uitgaan","Muziek","Festivals","Dansen","Mode","Beauty","Fitness","Sport","Reizen","Eten & drinken","Films & series","Gaming","Ondernemen","Kunst","Fotografie","Lezen"];
@@ -654,7 +655,7 @@ $("#sv").onclick=async function(){
 var d={city:$("#ct").value.trim()||null,bio:$("#bi").value.trim().slice(0,160)||null,interests:sel};if(v)d.occupation=($("#oc").value.trim())||null;
 this.disabled=true;
 var u=await sb.from("profiles").update(d).eq("id",p.id).select().single();
-if(u.data){profile(u.data,"✓ Opgeslagen")}else{this.disabled=false;say("Opslaan lukt niet.")}};
+if(u.data){profile(u.data,"✓ Opgeslagen")}else{this.disabled=false;say(ogp(u.error)?OGB:"Opslaan lukt niet.")}};
 $("#lo").onclick=async function(){stopNotifs();if(appChan){sb.removeChannel(appChan);appChan=null;appSub=false}await sb.auth.signOut();mode="login";auth()}}
 
 var nchan=null,unread={},roomsC=[],bellN=0,actx=null;
@@ -795,7 +796,7 @@ var lockB=o.querySelector("#svlock");if(lockB)lockB.onclick=function(ev){ev.stop
 var inp=o.querySelector("#svin")||document.createElement("input");inp.onfocus=function(){pauseS();pop.hidden=false};inp.onblur=function(){setTimeout(function(){pop.hidden=true;try{window.scrollTo(0,0);document.documentElement.scrollLeft=0}catch(e){}resumeS()},150)};
 inp.onkeydown=async function(e){if(e.key!=="Enter")return;e.preventDefault();var t=inp.value.trim();if(!t)return;inp.disabled=true;
 var q=await sb.rpc("story_reageer",{p_story:String(x.id),p_tekst:t});inp.disabled=false;
-if(q.error||!q.data||!q.data.ok){toast(q.data&&q.data.reden==="geblokkeerd"?"Reageren kan niet.":"Reageren lukt nu niet.");return}
+if(q.error||!q.data||!q.data.ok){toast(ogp(q.error)?OGB:(q.data&&q.data.reden==="geblokkeerd"?"Reageren kan niet.":"Reageren lukt nu niet."),3500);return}
 inp.value="";inp.blur();var did=q.data.id,ub=document.createElement("div");ub.className="svundo";ub.innerHTML='Verstuurd als privébericht · <button>Ongedaan maken</button>';o.querySelector(".svf").appendChild(ub);
 setTimeout(function(){if(ub.parentNode)ub.remove()},6000);ub.querySelector("button").onclick=async function(ev){ev.stopPropagation();var dq2=await sb.from("dms").delete().eq("id",did);ub.innerHTML=dq2.error?"Ongedaan maken lukt niet.":"Je reactie is ingetrokken.";setTimeout(function(){if(ub.parentNode)ub.remove()},1800)}}}
 surl(x.path).then(function(u){if(!live||groups[gi]!==g||g.s[si]!==x)return;var m=o.querySelector(".svm");if(!u){m.innerHTML='<div class="small" style="color:#aaa">Laden lukt niet.</div>';timer=setTimeout(next,2500);return}
@@ -920,7 +921,7 @@ async function kies(ja){var q=await sb.rpc("blind_keuze",{p_chat:cid,p_ja:ja});i
 render();bgT=setInterval(render,1000);
 bgPoll=setInterval(async function(){if(!document.getElementById("bgm")){bgStop();return}if(info.status==="actief"||info.status==="onthuld"){await load();render()}},4000);
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;var q=await sb.rpc("blind_stuur",{p_chat:cid,p_tekst:t});$("#sd").disabled=false;
-if(q.error){say("Versturen lukt niet.");return}var d=q.data||{};
+if(q.error){say(ogp(q.error)?OGB:"Versturen lukt niet.");return}var d=q.data||{};
 if(!d.ok){say(d.reden==="link"?"Links kunnen niet in een blind gesprek.":"Dit gesprek is gesloten.");return}
 say("");$("#tx").value="";add({id:d.id,van_a:ikA,body:t});$("#tx").focus()}
 $("#sd").onclick=send;$("#tx").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();send()}};
@@ -1076,7 +1077,7 @@ o.querySelector("#grv").onclick=async function(){if(!confirm("Weet je zeker dat 
 document.body.appendChild(o)};
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
 var i=await sb.from("groep_berichten").insert({groep_id:gid,body:t}).select(GSEL).single();
-$("#sd").disabled=false;if(i.error){say("Versturen lukt niet.");return}
+$("#sd").disabled=false;if(i.error){say(ogp(i.error)?OGB:"Versturen lukt niet.");return}
 say("");$("#tx").value="";add(i.data);$("#tx").focus()}
 var rec=null,chunks=[],recT=null,recS=0,stream=null,cancelRec=false;
 function recUi(on){["mic","tx"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=on});["rcx","recl"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=!on});if(on)$("#rt").textContent="0:00"}
@@ -1264,7 +1265,7 @@ $("#tx").addEventListener("input",function(){typSend({u:p.id})});
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
 var i=await sb.from("dms").insert({recipient:u.id,body:t}).select(DSEL).single();
 $("#sd").disabled=false;
-if(i.error){say("Versturen lukt niet. Alleen Diamond en verified leden kunnen een gesprek beginnen, en je kunt niet sturen naar iemand die je hebt geblokkeerd.");return}
+if(i.error){if(ogp(i.error)){say(OGB);return}say("Versturen lukt niet. Alleen Diamond en verified leden kunnen een gesprek beginnen, en je kunt niet sturen naar iemand die je hebt geblokkeerd.");return}
 $("#tx").value="";add(i.data);$("#tx").focus()}
 var rec=null,chunks=[],recT=null,recS=0,stream=null,cancelRec=false;
 function recUi(on){["mic","tx"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=on});["rcx","recl"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=!on});if(on)$("#rt").textContent="0:00"}
@@ -1510,7 +1511,7 @@ say("Je krijgt een melding bij nieuwe berichten in "+r.name+", hooguit één kee
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
 var nr={room:r.slug,body:t};if(replyTo)nr.reply_to=replyTo.id;var i=await sb.from("messages").insert(nr).select(SEL).single();
 $("#sd").disabled=false;
-if(i.error){say("Versturen lukt niet.");return}
+if(i.error){say(ogp(i.error)?OGB:"Versturen lukt niet.");return}
 $("#tx").value="";clearReply();if(typeof hideSug==="function")hideSug();var f=box.querySelector(".small.c");if(f)box.innerHTML="";add(i.data);$("#tx").focus()}
 $("#sd").onclick=send;
 sb.from("follows").select("followed,profiles!followed(username,verification,avatar_url,plan)").then(function(x){fol=(x.data||[]).map(function(y){return y.profiles}).filter(Boolean)});
