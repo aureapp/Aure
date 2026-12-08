@@ -67,6 +67,7 @@ input[type=text],input[type=email],input[type=password]{width:100%;padding:13px;
 .room.lock{opacity:1}.room.lock .ico{color:var(--mut);border-color:var(--line);background:none}.room.lock b{color:var(--mut)}
 .room.vip{background:linear-gradient(135deg,rgba(201,169,110,.16),transparent 70%),var(--card)}
 .room .tx{display:block;flex:1;min-width:0}.room .tx .small{display:block;margin-top:2px}
+.rsn{display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.rsn.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .sec{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mut);margin:22px 4px 0}
 .sec:first-child{margin-top:6px}
 .room{position:relative;overflow:hidden;padding:17px 18px 17px 24px;background:linear-gradient(110deg,color-mix(in srgb,var(--t,#c9a96e) 13%,transparent),transparent 72%),var(--card)}
@@ -483,9 +484,15 @@ async function unb(){var d=await sb.from("blocks").delete().eq("blocked",u.id);
 if(d.error){o.innerHTML='<div class="sheet c"><b>Deblokkeren lukt niet.</b></div>';setTimeout(close,1600);return}
 delete blk[u.id];o.innerHTML='<div class="sheet c"><b>@'+esc(u.username)+' is gedeblokkeerd.</b></div>';setTimeout(function(){close();reload()},1400)}
 main();document.body.appendChild(o)}}
-var PRICE={gold:"",diamond:""};
+function aerr(e){var m=(e&&e.message)||"";
+if(/AURE_SNEL/.test(m))return "Je stuurt te snel berichten. Wacht even en probeer het opnieuw.";
+if(/AURE_NIEUW_KAMER/.test(m))return "Nieuwe accounts kunnen de eerste 24 uur alleen in de open kamers praten.";
+if(/AURE_NIEUW_DM/.test(m))return "De eerste 24 uur kun je nog geen nieuwe privégesprekken beginnen. Antwoorden kan wel.";
+if(/AURE_DICHT/.test(m))return "Auré is nog niet open. Je naam is wel gereserveerd.";
+return ""}
+var PRICE={gold:"€7,99",diamond:"€14,99"};
 var PINFO=[
-{id:"bronze",name:"Bronze",t:"#a8793f",items:[["De vijf openbare kamers (en de 30+ Lounge vanaf 30 jaar)",0],["Chatten, volgen en leden zoeken",0],["Berichten melden en leden blokkeren",0],["Antwoorden op privéberichten",0],["1 blind gesprek per dag starten",0]]},
+{id:"bronze",name:"Bronze",t:"#a8793f",items:[["The Lobby, De Avond en de andere open kamers (de 30+ Lounge vanaf 30 jaar)",0],["Chatten, volgen en leden zoeken",0],["Berichten melden en leden blokkeren",0],["Antwoorden op privéberichten",0],["1 blind gesprek per dag starten",0]]},
 {id:"gold",name:"Gold",t:"#d6b565",items:[["Alles van Bronze",0],["Toegang tot The Gold Club",0],["Gouden rand om je profielfoto",0],["3 blinde gesprekken per dag starten",0],["3 nieuwe privégesprekken per dag beginnen",0]]},
 {id:"diamond",name:"Diamond",t:"#8fb8d0",items:[["Alles van Gold",0],["IJsblauwe diamantrand om je profielfoto",0],["Toegang tot Late Night en de VIP Lounge",0],["Onbeperkt privégesprekken beginnen",0],["Onbeperkt blinde gesprekken, en zelf kiezen met wie",0]]}];
 function plans(p){
@@ -534,25 +541,31 @@ h+=R.length?R.map(function(x,i){return '<div class="card" style="margin-bottom:1
 +(x.room==="story"?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn ghost" data-m="'+i+'" data-a="kijk" style="margin:0;flex:1">Bekijk story</button><button class="btn ghost" data-m="'+i+'" data-a="story" style="margin:0;flex:1">Story verwijderen</button></div>':'')
 +(x.room==="profiel"?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn ghost" data-m="'+i+'" data-a="prof" style="margin:0;flex:1 1 100%">Bekijk profiel</button><button class="btn ghost" data-m="'+i+'" data-a="foto" style="margin:0;flex:1">Profielfoto weghalen</button><button class="btn ghost" data-m="'+i+'" data-a="media" style="margin:0;flex:1">Foto\'s en filmpjes weghalen</button><button class="btn ghost" data-m="'+i+'" data-a="bio" style="margin:0;flex:1 1 100%">Bio wissen</button></div>':'')
 +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+(x.message_id?'<button class="btn ghost" data-r="'+i+'" data-a="del" style="margin:0;flex:1">Bericht verwijderen</button>':'')+'<button class="btn ghost" data-r="'+i+'" data-a="ban" style="margin:0;flex:1">Account pauzeren</button><button class="btn" data-r="'+i+'" data-a="ok" style="margin:0;flex:1">Klaar</button></div></div>'}).join(""):'<div class="small c">Geen open meldingen.</div>';
+h+='<div class="sec">Gepauzeerde accounts</div><div class="card" id="gpz" style="margin-top:8px"><div class="small c">Laden…</div></div>';
 $("#adv").innerHTML=h;
+sb.rpc("admin_gepauzeerd").then(function(gz){var el=document.getElementById("gpz");if(!el)return;if(gz.error){el.innerHTML='<div class="small c">Draai eerst de nieuwe SQL.</div>';return}var G=gz.data||[];
+el.innerHTML=G.length?G.map(function(y,i){return '<div style="padding:8px 0;border-top:'+(i?'1px solid var(--line)':'0')+'"><b>@'+esc(y.username||"?")+'</b>'+(y.sinds?'<span class="small"> · '+esc(tijd(y.sinds))+'</span>':'')+(y.reden?'<div class="small" style="margin-top:3px">'+esc(y.reden)+'</div>':'')+'<button class="btn ghost" data-gz="'+i+'" style="margin:8px 0 0">Pauze opheffen</button></div>'}).join(""):'<div class="small c">Geen gepauzeerde accounts.</div>';
+el.querySelectorAll("[data-gz]").forEach(function(b){b.onclick=async function(){var y=G[+b.dataset.gz];if(!confirm("De pauze van @"+(y.username||"?")+" opheffen?"))return;b.disabled=true;var q=await sb.rpc("admin_pauze_op",{p_user:y.id});if(q.error){b.disabled=false;say("Dat lukt niet.");return}admin(p)}})});
 if(ISOWNER)sb.from("rooms").select("topic").eq("slug","avond").maybeSingle().then(function(t){var e=document.getElementById("avo");if(e&&t.data)e.value=t.data.topic||""});
 if(ISOWNER)$("#avs").onclick=async function(){this.disabled=true;var q=await sb.rpc("avond_onderwerp",{p_tekst:$("#avo").value});this.disabled=false;say(q.error?"Opslaan lukt niet.":"✓ Onderwerp opgeslagen.",!q.error)};
 document.querySelectorAll("[data-v]").forEach(function(b){b.onclick=async function(){var x=V[+b.dataset.v],ok=b.dataset.ok==="1";
 if(!ok&&!confirm("Aanvraag van @"+(x.username||"?")+" afwijzen?"))return;b.disabled=true;
 var q=await sb.rpc("admin_verificatie",{p_id:String(x.id),p_ok:ok});if(q.error){b.disabled=false;say("Dat lukt niet.");return}admin(p)}});
 document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=async function(){var x=R[+b.dataset.r],a=b.dataset.a;
-if(a==="ban"&&!confirm("Account @"+(x.reported_name||"?")+" pauzeren? Diegene kan dan niet meer inloggen."))return;
-if(a==="del"&&!confirm("Dit bericht verwijderen?"))return;b.disabled=true;
-var q=await sb.rpc("admin_melding",{p_id:String(x.id),p_actie:a});if(q.error){b.disabled=false;say("Dat lukt niet.");return}admin(p)}});
+var rd=null;if(a==="ban"||a==="del"){rd=await vraagReden(a==="ban"?"Account @"+(x.reported_name||"?")+" pauzeren":"Dit bericht verwijderen",a==="ban"?"Diegene kan dan niet meer inloggen en ziet de reden.":"Diegene krijgt een melding met de reden.");if(!rd)return}
+b.disabled=true;
+var q=await sb.rpc("admin_melding",{p_id:String(x.id),p_actie:a});if(q.error){b.disabled=false;say("Dat lukt niet.");return}
+if(rd)await sb.rpc("maatregel_vastleggen",{p_melding:String(x.id),p_actie:a,p_reden:rd.r,p_toelichting:rd.t});admin(p)}});
 document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=async function(){var x=R[+b.dataset.m],a=b.dataset.a;
 if(a==="kijk"){var pt=(/: (\S+)$/.exec(x.message_text||"")||[])[1];if(!pt){say("Deze story bestaat niet meer.");return}b.disabled=true;var su=await surl(pt);b.disabled=false;if(!su){say("Deze story bestaat niet meer, of je hebt nog geen toegang. Draai eerst de nieuwe SQL.");return}
 var vo=document.createElement("div");vo.className="sv";vo.innerHTML='<div class="svh"><span class="small">Gemelde story van @'+esc(x.reported_name||"?")+'</span><button class="svx" aria-label="Sluiten">✕</button></div><div class="svm">'+(/\.(mp4|mov|webm|m4v)$/i.test(pt)?'<video playsinline autoplay loop controls src="'+attr(su)+'"></video>':'<img alt="" src="'+attr(su)+'">')+'</div>';vo.querySelector(".svx").onclick=function(){vo.remove()};document.body.appendChild(vo);return}
 if(a==="prof"){var pq=await sb.from("profiles").select("id").eq("username",x.reported_name||"").maybeSingle();if(!pq.data){say("Dit profiel bestaat niet meer.");return}member(pq.data.id,p,function(){admin(p)});return}
 var vr={story:"Deze story verwijderen?",foto:"De profielfoto van @"+(x.reported_name||"?")+" weghalen?",media:"Alle foto's en filmpjes op het profiel van @"+(x.reported_name||"?")+" weghalen?",bio:"De bio van @"+(x.reported_name||"?")+" wissen?"}[a];
-if(!confirm(vr))return;b.disabled=true;
+var rd=await vraagReden(vr.replace(/\?$/,""),"Diegene krijgt een melding met de reden.");if(!rd)return;b.disabled=true;
 var q=a==="story"?await sb.rpc("admin_story_weg",{p_melding:String(x.id)}):await sb.rpc("admin_profiel_wis",{p_melding:String(x.id),p_wat:a});
 if(q.error){b.disabled=false;say("Dat lukt niet. Is de nieuwe SQL al gedraaid?");return}
 var d=q.data||{};if(d.media&&d.media.length)await sb.storage.from("media").remove(d.media);if(d.avatar)await sb.storage.from("avatars").remove([d.avatar]);
+sb.rpc("maatregel_vastleggen",{p_melding:String(x.id),p_actie:a,p_reden:rd.r,p_toelichting:rd.t}).then(function(){});
 say(a==="story"?"✓ Story verwijderd.":(a==="foto"?"✓ Profielfoto weggehaald.":(a==="media"?"✓ Foto's en filmpjes weggehaald.":"✓ Bio gewist.")),true);b.textContent="✓ Gedaan"}})}
 
 async function blocked(p){
@@ -581,7 +594,7 @@ terms:["Gebruiksvoorwaarden",[
 ["Wijzigingen","Auré is in ontwikkeling. Functies, kamers en regels kunnen veranderen. Je kunt je account altijd zelf verwijderen via Instellingen."]]],
 privacy:["Privacyverklaring",[
 ["Welke gegevens we bewaren","Gebruikersnaam, e-mailadres, geboortejaar, profielfoto, stad en beroep (alleen als je die invult), je chatberichten en privéberichten, je blokkades en meldingen, en eventuele verificatieaanvragen."],
-["Wachtlijst","Zet je je op de wachtlijst, dan bewaren we alleen je e-mailadres. We gebruiken het alleen om je te mailen wanneer Auré opent. Wil je van de lijst af, neem dan contact met ons op."],
+["Vooraf registreren","Maak je vóór de lancering een account aan, dan bewaren we je account en profiel al. We gebruiken je e-mailadres ook om je te laten weten wanneer Auré opent. Wil je dat niet, verwijder dan je account via Instellingen → Account verwijderen."],
 ["Waarvoor","Om je account te laten werken, om kamers voor jouw leeftijd en lidmaatschap te openen, om de chat te tonen, en om misbruik tegen te gaan."],
 ["Wat anderen zien","Je gebruikersnaam, foto, stad, beroep (met vinkje) en je berichten. Je geboortejaar en e-mailadres zien andere leden nooit."],
 ["Waar het staat","Je gegevens staan bij onze hostingpartner Supabase in een datacenter in de EU (Ierland). De website draait via GitHub Pages."],
@@ -678,7 +691,7 @@ function paintBell(){var e=document.getElementById("bellc");if(e){e.textContent=
 function refreshBell(){sb.from("notifications").select("id",{count:"exact",head:true}).eq("seen",false).neq("kind","msg").then(function(r){if(!r.error){bellN=r.count||0;paintBell()}})}
 var TIER={bronze:["Bronze","#b0814a"],gold:["Gold","#c9a24a"],diamond:["Diamond","#6fa8c8"]};
 function tierHtml(u,btn){if(u&&u.verification==="verified")return "";var t=TIER[u&&u.plan]||TIER.bronze;return '<'+(btn?'button id="tierb"':'span')+' class="tier" style="--tc:'+t[1]+'"><i></i>'+t[0]+'</'+(btn?'button':'span')+'>'}
-function rg(u){return u&&u.plan==='diamond'?' rg-dia':(u&&u.plan==='gold'?' rg-gold':'')}
+function rg(u){if(!u||u.verification==="verified")return '';return u.plan==='diamond'?' rg-dia':(u.plan==='gold'?' rg-gold':'')}
 function paintBadges(){document.querySelectorAll(".nbd:not(.adm)").forEach(function(e){var n=unread[e.id.slice(2)]||0;if(e.id==="b-dm")n+=unread.groep||0;e.textContent=n;e.hidden=!n})}
 function banner(p,u,n){
 var slug=n.room,k=n.kind||"mention",r=roomsC.filter(function(x){return x.slug===slug})[0];
@@ -1089,7 +1102,7 @@ o.querySelector("#grv").onclick=async function(){if(!confirm("Weet je zeker dat 
 document.body.appendChild(o)};
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
 var i=await sb.from("groep_berichten").insert({groep_id:gid,body:t}).select(GSEL).single();
-$("#sd").disabled=false;if(i.error){say(ogp(i.error)?OGB:"Versturen lukt niet.");return}
+$("#sd").disabled=false;if(i.error){say(aerr(i.error)||(ogp(i.error)?OGB:"Versturen lukt niet."));return}
 say("");$("#tx").value="";add(i.data);$("#tx").focus()}
 var rec=null,chunks=[],recT=null,recS=0,stream=null,cancelRec=false;
 function recUi(on){["mic","tx"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=on});["rcx","recl"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=!on});if(on)$("#rt").textContent="0:00"}
@@ -1113,7 +1126,7 @@ var up=await sb.storage.from("voice").upload(path,b,{contentType:type});
 if(up.error){$("#sd").disabled=false;say("Uploaden lukt niet. Probeer het opnieuw.");return}
 var i=await sb.from("groep_berichten").insert({groep_id:gid,body:"🎤 Spraakbericht ("+mmss(secs)+")",audio_path:path}).select(GSEL).single();
 $("#sd").disabled=false;
-if(i.error){sb.storage.from("voice").remove([path]).then(function(){});say("Versturen lukt niet.");return}
+if(i.error){sb.storage.from("voice").remove([path]).then(function(){});say(aerr(i.error)||"Versturen lukt niet.");return}
 say("");add(i.data)}
 if($("#mic")){$("#mic").onclick=startRec;$("#rcx").onclick=function(){cancelRec=true;if(rec)rec.stop()}}
 $("#sd").onclick=function(){if(rec){rec.stop();return}send()};$("#tx").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();send()}}}
@@ -1277,7 +1290,7 @@ $("#tx").addEventListener("input",function(){typSend({u:p.id})});
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
 var i=await sb.from("dms").insert({recipient:u.id,body:t}).select(DSEL).single();
 $("#sd").disabled=false;
-if(i.error){if(ogp(i.error)){say(OGB);return}say(p.plan==="gold"?"Versturen lukt niet. Met Gold begin je 3 nieuwe gesprekken per dag, en je kunt niet sturen naar iemand die je hebt geblokkeerd.":"Versturen lukt niet. Alleen Gold, Diamond en verified leden kunnen een gesprek beginnen, en je kunt niet sturen naar iemand die je hebt geblokkeerd.");return}
+if(i.error){if(aerr(i.error)){say(aerr(i.error));return}if(ogp(i.error)){say(OGB);return}say(p.plan==="gold"?"Versturen lukt niet. Met Gold begin je 3 nieuwe gesprekken per dag, en je kunt niet sturen naar iemand die je hebt geblokkeerd.":"Versturen lukt niet. Alleen Gold, Diamond en verified leden kunnen een gesprek beginnen, en je kunt niet sturen naar iemand die je hebt geblokkeerd.");return}
 $("#tx").value="";add(i.data);$("#tx").focus()}
 var rec=null,chunks=[],recT=null,recS=0,stream=null,cancelRec=false;
 function recUi(on){["mic","tx"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=on});["rcx","recl"].forEach(function(k){var e=document.getElementById(k);if(e)e.hidden=!on});if(on)$("#rt").textContent="0:00"}
@@ -1301,7 +1314,7 @@ var up=await sb.storage.from("voice").upload(path,b,{contentType:type});
 if(up.error){$("#sd").disabled=false;say("Uploaden lukt niet. Probeer het opnieuw.");return}
 var i=await sb.from("dms").insert({recipient:u.id,body:"🎤 Spraakbericht ("+mmss(secs)+")",audio_path:path}).select(DSEL).single();
 $("#sd").disabled=false;
-if(i.error){sb.storage.from("voice").remove([path]).then(function(){});say("Versturen lukt niet.");return}
+if(i.error){sb.storage.from("voice").remove([path]).then(function(){});say(aerr(i.error)||"Versturen lukt niet.");return}
 say("");add(i.data)}
 if($("#mic")){$("#mic").onclick=startRec;$("#rcx").onclick=function(){cancelRec=true;if(rec)rec.stop()}}
 $("#sd").onclick=function(){if(rec){rec.stop();return}send()};$("#tx").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();send()}};
@@ -1394,7 +1407,8 @@ function shortNeed(r,p){if(planOk(r,p))return r.opens?hh(r.opens)+" – "+hh(r.c
 return r.access==="vip"?"Diamond en verified":(r.access==="age30"?"Vanaf 30 jaar":(r.access==="gold"?"Gold en hoger":(r.access==="diamond"?"Diamond en hoger":"Vanaf "+r.access)))}
 var LOCKI='<svg viewBox="0 0 24 24" width="11" height="11" style="vertical-align:-1px;margin-right:4px;stroke:currentColor;fill:none;stroke-width:2" aria-hidden="true"><path d="M6 11V8a6 6 0 0112 0v3M5 11h14v10H5z"/></svg>';
 async function home(p){
-leave();startPresence(p);startNotifs(p);setRoom(null);
+if(!TOEGANG){reserved(p);return}
+leave();setTimeout(toonMaatregelen,900);startPresence(p);startNotifs(p);setRoom(null);
 app.innerHTML='<div class="tb"><div class="bm"><span class="logo"></span>Auré</div><div style="display:flex;align-items:center;gap:2px"><button class="ib" id="sqb" aria-label="Zoek leden"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="ib" id="blb" aria-label="Meldingen"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><i class="nbd adm" id="bellc" hidden></i></button><button class="ib" id="dmb" aria-label="Berichten"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><i class="nbd" id="b-dm" hidden></i></button><button class="ib" id="pf" aria-label="Mijn profiel"><span class="mini'+rg(p)+'">'+avh(p)+'</span><i class="nbd adm" id="adcnt" hidden></i></button></div></div>'
 +'<div class="small" id="ao" style="margin:0 2px 4px"></div><div id="str"></div><div id="ins"></div><input type="text" id="sq" placeholder="Zoek leden…" maxlength="20" autocapitalize="none" autocomplete="off" style="margin:6px 0 10px" hidden><div id="sr"></div><div id="rl" class="small c">Laden…</div>';
 $("#pf").onclick=function(){profile(p)};$("#blb").onclick=function(){inbox(p)};paintBell();$("#dmb").onclick=function(){dmList(p)};paint();installHint();pushHint();adminBadge();loadStories(p);
@@ -1523,7 +1537,7 @@ say("Je krijgt een melding bij nieuwe berichten in "+r.name+", hooguit één kee
 async function send(){var t=$("#tx").value.trim();if(!t)return;$("#sd").disabled=true;
 var nr={room:r.slug,body:t};if(replyTo)nr.reply_to=replyTo.id;var i=await sb.from("messages").insert(nr).select(SEL).single();
 $("#sd").disabled=false;
-if(i.error){say(ogp(i.error)?OGB:"Versturen lukt niet.");return}
+if(i.error){say(aerr(i.error)||(ogp(i.error)?OGB:"Versturen lukt niet."));return}
 $("#tx").value="";clearReply();if(typeof hideSug==="function")hideSug();var f=box.querySelector(".small.c");if(f)box.innerHTML="";add(i.data);$("#tx").focus()}
 $("#sd").onclick=send;
 sb.from("follows").select("followed,profiles!followed(username,verification,avatar_url,plan)").then(function(x){fol=(x.data||[]).map(function(y){return y.profiles}).filter(Boolean)});
@@ -1547,36 +1561,47 @@ tx.onkeydown=function(e){
 if(e.key==="Escape"){if(!sug.hidden)hideSug();else clearReply();return}
 if(e.key==="Enter"){if(!sug.hidden&&cur.length){e.preventDefault();pick(cur[0]);return}send()}}}
 
-var WACHTLIJST=false;
-function waitlist(){
+var TOEGANG=true,LDATUM=null,MRDONE=false;
+function reserved(p){
+var d=LDATUM?new Date(LDATUM):null,dg=d?Math.ceil((d-new Date())/864e5):0;
+var when=d?"Auré opent op "+d.toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"})+" om "+d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})+".":"Auré opent in januari. Je hoort van ons wanneer het zover is.";
 app.innerHTML='<div class="hero"><div class="orb"></div><div class="wm">Auré</div><div class="gl"></div><div class="tg">The community</div></div>'
-+'<div id="wl"><div class="c" style="margin:0 0 18px"><div class="wlh">De kamers gaan binnenkort open</div><div class="wlt">Zet je op de lijst en hoor als eerste wanneer Auré opent. Iedereen komt op dezelfde avond binnen.</div></div>'
-+'<div class="card glass"><label style="margin-top:0">E-mail</label><input type="email" id="we" maxlength="254" autocapitalize="none" autocomplete="email" placeholder="jij@voorbeeld.nl"><div class="chk"><input type="checkbox" id="wa"><span>Ik ben 18 jaar of ouder</span></div><button class="btn" id="wg">Zet me op de lijst</button><div class="small c" style="margin-top:10px">We gebruiken je e-mailadres alleen om je te laten weten wanneer Auré opent. <a href="#" id="wp">Privacy</a></div><div id="msg"></div></div>'
-+'<div class="c small" id="wc" style="margin-top:16px"></div></div>'
-+'<div class="c" style="margin-top:10px"><button class="back" id="wl2">Al uitgenodigd? Inloggen</button></div><div class="foot">ALLEEN VOOR 18+</div>';
-$("#wl2").onclick=function(){mode="login";auth()};
-$("#wp").onclick=function(e){e.preventDefault();legal("privacy")};
-sb.rpc("waitlist_count").then(function(r){var n=r.data||0,el=document.getElementById("wc");if(el&&n>=50)el.innerHTML='<span style="color:var(--gold)">●</span> <b style="color:var(--ink)">'+n.toLocaleString("nl-NL")+'</b> mensen wachten al'});
-$("#wg").onclick=async function(){
-var em=$("#we").value.trim().toLowerCase();
-if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){say("Vul een geldig e-mailadres in.");return}
-if(!$("#wa").checked){say("Alleen voor 18+.");return}
-this.disabled=true;
-var r=await sb.rpc("join_waitlist",{p_email:em});
-if(r.error||!r.data){this.disabled=false;say("Aanmelden lukt niet. Probeer het later opnieuw.");return}
-$("#wl").innerHTML='<div class="card glass c" style="padding:28px 20px 18px"><div class="small" style="letter-spacing:.24em">JE STAAT OP DE LIJST</div><div class="wln">#'+(+r.data).toLocaleString("nl-NL")+'</div><div class="wlt" style="margin-top:0">We mailen je zodra de kamers opengaan. Nodig je vrienden uit, dan zitten jullie die avond samen in de kamers.</div><button class="btn ghost" id="wi">Nodig vrienden uit</button><div id="msg"></div></div>';
-$("#wi").onclick=async function(){
-var url=location.origin+location.pathname+"#wachtlijst";
-if(navigator.share){try{await navigator.share({title:"Auré",text:"Zet je ook op de wachtlijst van Auré",url:url})}catch(e){}return}
-try{await navigator.clipboard.writeText(url);this.textContent="Link gekopieerd ✓"}catch(e){say(url,true)}}}}
-
-function enter(p){var k="aure_welkom_"+p.id,seen=false;try{seen=!!localStorage.getItem(k)}catch(e){}if(seen)home(p);else welcome(p)}
++'<div class="card glass c" style="padding:28px 20px 18px"><div class="small" style="letter-spacing:.24em">JE NAAM IS GERESERVEERD</div><div class="wln" style="font-size:34px;word-break:break-all">@'+esc(p.username)+'</div>'
++(dg>0?'<div class="small" style="margin-top:-4px">Nog '+dg+' '+(dg===1?'dag':'dagen')+'</div>':'')
++'<div class="wlt" style="margin:10px auto 16px">'+esc(when)+' Maak je profiel alvast af, dan sta je er op de eerste avond meteen mooi bij.</div>'
++'<button class="btn" id="rp">Maak je profiel af</button><button class="btn ghost" id="ri">Nodig vrienden uit</button><button class="back" id="rl" style="width:100%;margin-top:8px">Uitloggen</button><div id="msg"></div></div><div class="foot">ALLEEN VOOR 18+</div>';
+$("#rp").onclick=function(){profile(p)};
+$("#ri").onclick=async function(){var url=location.origin+location.pathname+"#aanmelden";
+if(navigator.share){try{await navigator.share({title:"Auré",text:"Claim je naam op Auré",url:url})}catch(e){}return}
+try{await navigator.clipboard.writeText(url);this.textContent="Link gekopieerd ✓"}catch(e){say(url,true)}};
+$("#rl").onclick=async function(){await sb.auth.signOut();mode="login";auth()}}
+async function toonMaatregelen(){if(MRDONE||!sb)return;MRDONE=true;
+var g=await sb.from("maatregelen").select("actie,reden,toelichting,created_at").eq("gezien",false).order("created_at");
+if(g.error||!g.data||!g.data.length)return;
+var AN={del:"Een bericht van je is verwijderd",story:"Een story van je is verwijderd",foto:"Je profielfoto is weggehaald",media:"Foto's of filmpjes op je profiel zijn weggehaald",bio:"Je bio is gewist",ban:"Je account was gepauzeerd",unban:"Je account is weer actief"};
+var neg=g.data.some(function(x){return x.actie!=="unban"});
+var o=document.createElement("div");o.className="ov";
+o.innerHTML='<div class="sheet" style="max-height:80vh;overflow:auto"><b>Bericht van de moderatie</b>'
++g.data.map(function(x){return '<div class="card" style="margin:12px 0 0;padding:12px 14px"><b style="font-size:14px">'+esc(AN[x.actie]||"Er is iets aangepast")+'</b><div class="small" style="margin-top:4px">'+esc(tijd(x.created_at))+'</div>'+(x.actie==="unban"?'':'<div class="small" style="margin-top:6px;color:var(--ink)"><b>Reden:</b> '+esc(x.reden)+'</div>')+(x.toelichting?'<div class="small" style="margin-top:4px;color:var(--ink)">'+esc(x.toelichting)+'</div>':'')+'</div>'}).join("")
++(neg?'<div class="small" style="margin:12px 2px 0;line-height:1.5">Dit gebeurde omdat het in strijd was met de huisregels van Auré. Denk je dat dit niet klopt? Neem contact met ons op'+(LEGAL_MAIL?' via '+esc(LEGAL_MAIL):'')+'.</div>':'')
++'<button class="btn" id="mrok" style="margin-top:14px">Begrepen</button></div>';
+o.querySelector("#mrok").onclick=function(){sb.rpc("maatregelen_gezien").then(function(){});o.remove()};
+document.body.appendChild(o)}
+function vraagReden(titel,sub){return new Promise(function(res){
+var R=["Intimidatie of pesten","Haat of discriminatie","Seksuele of ongepaste inhoud","Spam of reclame","Nepaccount of oplichting","Persoonsgegevens van anderen gedeeld","Mogelijk jonger dan 18","Andere overtreding van de huisregels"],k=-1;
+var o=document.createElement("div");o.className="ov";
+o.innerHTML='<div class="sheet" style="max-height:85vh;overflow:auto"><b>'+esc(titel)+'</b><div class="small" style="margin:4px 0 10px">'+esc(sub)+' Kies de reden.</div><div id="rsl">'+R.map(function(r,i){return '<button type="button" class="rsn" data-k="'+i+'">'+esc(r)+'</button>'}).join("")+'</div><label>Toelichting (optioneel, die persoon ziet dit ook)</label><input type="text" id="rst" maxlength="300"><button class="btn" id="rsok" disabled>Bevestigen</button><button class="back" id="rsx" style="width:100%;margin-top:8px">Annuleren</button></div>';
+o.querySelectorAll(".rsn").forEach(function(b){b.onclick=function(){k=+b.dataset.k;o.querySelectorAll(".rsn").forEach(function(x){x.classList.toggle("on",x===b)});o.querySelector("#rsok").disabled=false}});
+o.querySelector("#rsok").onclick=function(){if(k<0)return;var t=o.querySelector("#rst").value.trim();o.remove();res({r:R[k],t:t})};
+o.querySelector("#rsx").onclick=function(){o.remove();res(null)};
+document.body.appendChild(o)})}
+function enter(p){if(!TOEGANG){reserved(p);return}var k="aure_welkom_"+p.id,seen=false;try{seen=!!localStorage.getItem(k)}catch(e){}if(seen)home(p);else welcome(p)}
 async function welcome(p){
 var av=null;try{var a=await sb.from("rooms").select("opens,closes,days").eq("slug","avond").maybeSingle();av=a.data}catch(e){}
 var when=av&&av.opens?((av.days&&av.days.length?"Elke "+av.days.map(function(d){return DAYN[d]}).join(" en ")+" ":"Elke avond ")+"om "+hh(av.opens)):"Op een vaste avond";
 var S=[
 {i:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',t:"Welkom bij Auré, @"+p.username,b:"Auré is een community voor 18+. Geen eindeloze feed, maar echte gesprekken met mensen uit heel Nederland."},
-{i:'<path d="M4 5h16v11H9l-5 4z"/>',t:"Kies een kamer",b:"Elke kamer heeft een eigen sfeer: je regio, een thema of een exclusieve lounge. Noem iemand met @naam. Zie je iets wat niet kan? Tik op ⋯ naast een bericht om te melden of te blokkeren."},
+{i:'<path d="M4 5h16v11H9l-5 4z"/>',t:"Begin in The Lobby",b:"The Lobby is de plek waar iedereen elkaar ontmoet. De exclusieve kamers gaan open met Gold of Diamond. Noem iemand met @naam. Zie je iets wat niet kan? Tik op ⋯ naast een bericht om te melden of te blokkeren."},
 {i:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',t:"De Avond",b:when+" komt iedereen samen in één kamer, met een host en een thema. Twee uur, iedereen tegelijk. Wat daar gebeurt, blijft daar."}];
 var n=0;
 function draw(){var x=S[n],last=n===S.length-1;
@@ -1591,7 +1616,9 @@ draw()}
 
 async function gate(p,user){
 myYear=null;
-if(p&&p.banned){app.innerHTML=head()+'<div class="card c"><b>Je account is gepauzeerd</b><p class="small">Je account is gepauzeerd na meldingen van andere leden. Denk je dat dit niet klopt? Neem contact met ons op'+(LEGAL_MAIL?' via '+esc(LEGAL_MAIL):'')+'.</p><button class="btn ghost" id="lo2">Uitloggen</button></div>';$("#lo2").onclick=async function(){await sb.auth.signOut();mode="login";auth()};return}
+if(p&&p.banned){var mr=await sb.from("maatregelen").select("reden").eq("actie","ban").order("created_at",{ascending:false}).limit(1);var rd=mr.data&&mr.data[0]?mr.data[0].reden:"";
+app.innerHTML=head()+'<div class="card c"><b>Je account is gepauzeerd</b><p class="small">'+(rd?'<b style="color:var(--ink)">Reden:</b> '+esc(rd)+'<br><br>':'Je account is gepauzeerd na meldingen van andere leden. ')+'Denk je dat dit niet klopt? Neem contact met ons op'+(LEGAL_MAIL?' via '+esc(LEGAL_MAIL):'')+'.</p><button class="btn ghost" id="lo2">Uitloggen</button></div>';$("#lo2").onclick=async function(){await sb.auth.signOut();mode="login";auth()};return}
+var li=await sb.rpc("lancering_info");TOEGANG=li.error?true:!!(li.data&&li.data.toegang);LDATUM=li.data&&li.data.datum?li.data.datum:null;
 ISADMIN=false;ISOWNER=false;sb.rpc("is_admin").then(function(r){ISADMIN=!!r.data;adminBadge();if(ISADMIN)sb.rpc("is_eigenaar").then(function(q){ISOWNER=q.error?true:!!q.data})});
 var q=await sb.from("private_profiles").select("birth_year").eq("id",user.id).maybeSingle();
 if(q.data){myYear=q.data.birth_year;enter(p);return}
@@ -1611,9 +1638,9 @@ var c=cfg();
 if(!c||!window.supabase){setup();return}
 if(!sb)sb=window.supabase.createClient(c.url,c.key);
 var s=await sb.auth.getSession();
-if(s.data&&s.data.session){afterLogin(s.data.session.user)}else if(WACHTLIJST||wlLink())waitlist();else auth()}
-function wlLink(){return /wachtlijst/i.test(location.hash+location.search)}
-window.addEventListener("hashchange",function(){if(wlLink()&&sb)sb.auth.getSession().then(function(s){if(!(s.data&&s.data.session))waitlist()})});
+if(s.data&&s.data.session){afterLogin(s.data.session.user)}else{if(wlLink())mode="register";auth()}}
+function wlLink(){return /wachtlijst|aanmelden/i.test(location.hash+location.search)}
+window.addEventListener("hashchange",function(){if(wlLink()&&sb)sb.auth.getSession().then(function(s){if(!(s.data&&s.data.session)){mode="register";auth()}})});
 start();
 </script>
 </body>
